@@ -60,6 +60,13 @@
         "pct": "{{db.completion}}",
         "paused": "{{f.paused}}"
       }
+    },
+    {
+      "id": "devices",
+      "type": "command",
+      "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $h=@{'X-API-Key'='{{key._match}}'}; $d=Invoke-RestMethod -Uri 'http://127.0.0.1:8384/rest/config/devices' -Headers $h; $c=Invoke-RestMethod -Uri 'http://127.0.0.1:8384/rest/system/connections' -Headers $h; function FmtSize($b){ if($null -eq $b){ return '' }; if($b -ge 1GB){ return ('{0:N1} GB' -f ($b/1GB)) }; if($b -ge 1MB){ return ('{0:N1} MB' -f ($b/1MB)) }; if($b -ge 1KB){ return ('{0:N1} KB' -f ($b/1KB)) }; return ('{0} B' -f [int]$b) }; $rows=@(); foreach($x in @($d)){ $cid=[string]$x.deviceID; $cn=$null; if($null -ne $c.connections){ $cn=$c.connections.$cid }; $connected=$false; $addr=''; $down=$null; $up=$null; $paused=$false; if($null -ne $cn){ $connected=[bool]$cn.connected; $addr=[string]$cn.address; $paused=[bool]$cn.paused; $down=[double]$cn.inBytesTotal; $up=[double]$cn.outBytesTotal }; if($cid -eq '{{status.myID}}'){ $state='本机' } elseif($connected){ $state='在线' } elseif($paused -or [bool]$x.paused){ $state='已暂停' } else { $state='离线' }; $short=$cid; if($cid.Length -gt 7){ $short=$cid.Substring(0,7)+'…' }; $sync=''; if($null -ne $down){ $sync='↓'+(FmtSize $down)+' ↑'+(FmtSize $up) }; $rows += [pscustomobject]@{ device_name=[string]$x.name; device_id_short=$short; state=$state; address=$addr; synced=$sync } }; ConvertTo-Json -InputObject @($rows) -Compress -Depth 4",
+      "parse": "json",
+      "cache": 10
     }
   ],
   "online": {
@@ -93,31 +100,56 @@
     }
   ],
   "table": {
-    "from": "folders.rows",
+    "from": "devices.rows",
+    "compact": true,
     "columns": [
       {
-        "label": "共享文件夹",
+        "label": "设备",
         "format": "text",
         "show": true,
-        "path": "label"
+        "path": "device_name",
+        "width": "26%"
       },
       {
-        "label": "状态",
+        "label": "设备 ID",
         "format": "text",
         "show": true,
-        "path": "state"
+        "path": "device_id_short",
+        "width": "18%"
       },
       {
-        "label": "进度",
-        "format": "pct",
+        "label": "在线",
+        "format": "text",
         "show": true,
-        "path": "pct"
+        "path": "state",
+        "dot": true,
+        "tones": {
+          "在线": 0,
+          "本机": 1,
+          "已暂停": 1,
+          "离线": 2
+        },
+        "width": "12%"
+      },
+      {
+        "label": "地址",
+        "format": "text",
+        "show": true,
+        "path": "address",
+        "width": "24%"
+      },
+      {
+        "label": "已同步",
+        "format": "text",
+        "show": true,
+        "path": "synced",
+        "width": "20%"
       }
     ],
     "show": true
   },
   "full": false,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "source": "",
   "_base": {
     "enabled": true,
@@ -182,6 +214,13 @@
           "pct": "{{db.completion}}",
           "paused": "{{f.paused}}"
         }
+      },
+      {
+        "id": "devices",
+        "type": "command",
+        "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $h=@{'X-API-Key'='{{key._match}}'}; $d=Invoke-RestMethod -Uri 'http://127.0.0.1:8384/rest/config/devices' -Headers $h; $c=Invoke-RestMethod -Uri 'http://127.0.0.1:8384/rest/system/connections' -Headers $h; function FmtSize($b){ if($null -eq $b){ return '' }; if($b -ge 1GB){ return ('{0:N1} GB' -f ($b/1GB)) }; if($b -ge 1MB){ return ('{0:N1} MB' -f ($b/1MB)) }; if($b -ge 1KB){ return ('{0:N1} KB' -f ($b/1KB)) }; return ('{0} B' -f [int]$b) }; $rows=@(); foreach($x in @($d)){ $cid=[string]$x.deviceID; $cn=$null; if($null -ne $c.connections){ $cn=$c.connections.$cid }; $connected=$false; $addr=''; $down=$null; $up=$null; $paused=$false; if($null -ne $cn){ $connected=[bool]$cn.connected; $addr=[string]$cn.address; $paused=[bool]$cn.paused; $down=[double]$cn.inBytesTotal; $up=[double]$cn.outBytesTotal }; if($cid -eq '{{status.myID}}'){ $state='本机' } elseif($connected){ $state='在线' } elseif($paused -or [bool]$x.paused){ $state='已暂停' } else { $state='离线' }; $short=$cid; if($cid.Length -gt 7){ $short=$cid.Substring(0,7)+'…' }; $sync=''; if($null -ne $down){ $sync='↓'+(FmtSize $down)+' ↑'+(FmtSize $up) }; $rows += [pscustomobject]@{ device_name=[string]$x.name; device_id_short=$short; state=$state; address=$addr; synced=$sync } }; ConvertTo-Json -InputObject @($rows) -Compress -Depth 4",
+        "parse": "json",
+        "cache": 10
       }
     ],
     "online": {
@@ -215,27 +254,53 @@
       }
     ],
     "table": {
-      "from": "folders.rows",
+      "from": "devices.rows",
+      "compact": true,
       "columns": [
         {
-          "label": "共享文件夹",
+          "label": "设备",
           "format": "text",
-          "show": false,
-          "path": "label"
+          "show": true,
+          "path": "device_name",
+          "width": "26%"
         },
         {
-          "label": "状态",
+          "label": "设备 ID",
           "format": "text",
-          "show": false,
-          "path": "state"
+          "show": true,
+          "path": "device_id_short",
+          "width": "18%"
         },
         {
-          "label": "进度",
-          "format": "pct",
-          "show": false,
-          "path": "pct"
+          "label": "在线",
+          "format": "text",
+          "show": true,
+          "path": "state",
+          "dot": true,
+          "tones": {
+            "在线": 0,
+            "本机": 1,
+            "已暂停": 1,
+            "离线": 2
+          },
+          "width": "12%"
+        },
+        {
+          "label": "地址",
+          "format": "text",
+          "show": true,
+          "path": "address",
+          "width": "24%"
+        },
+        {
+          "label": "已同步",
+          "format": "text",
+          "show": true,
+          "path": "synced",
+          "width": "20%"
         }
-      ]
+      ],
+      "show": true
     },
     "full": false
   },
