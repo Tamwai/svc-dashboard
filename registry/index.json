@@ -66,10 +66,10 @@
       "id": "http_example",
       "file": "http_example.json",
       "name": "HTTP 示例",
-      "version": "1.0.0",
-      "description": "",
+      "version": "1.0.1",
+      "description": "HTTP 取数示例模板：复制后修改 URL 与字段即可使用；示例 URL 为 127.0.0.1 占位地址，不会访问真实服务。",
       "category": "",
-      "sha256": "dd27ba7961fa731c8e66e515091f9ccdc45e44591f8b572f89c0ac3a009176c1",
+      "sha256": "d0e048928be053bc2f87c424908dbe04e5aea0580ea2b23ee0e67a092aae3f69",
       "url": "plugins/http_example.json"
     },
     {
