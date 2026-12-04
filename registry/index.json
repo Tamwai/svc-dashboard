@@ -9,7 +9,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "c2542dd3371a6b178e06a70ff341a1b601f438315b0459cfd848f0d74a96c6e5",
+      "sha256": "9cc21123b71d4176dc0131756cde9e7c438037e3976f324b0b0aa2a369ebe6ea",
       "url": "plugins/cpu_panel.json"
     },
     {
@@ -19,7 +19,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "6aef3431a93856f3e2d689f09f3c600ff52aa443acc0b8a9c4806e8eb0985a50",
+      "sha256": "ab19f42b1cc5e13d8cb85eab2df1a0c7f32f119d15dcd1ec4b31061b56bf39ee",
       "url": "plugins/crossdesk.json"
     },
     {
@@ -29,7 +29,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "1d3d5a352be6864e02ed14fbcc15fea6725eda964ee814c460b6e9854f2c850f",
+      "sha256": "3f967a7e8ad0512d4beacae283755c64db98d54e32910715970eb1c76b04c894",
       "url": "plugins/dashboard_overview.json"
     },
     {
@@ -39,7 +39,7 @@
       "version": "1.1.0",
       "description": "",
       "category": "",
-      "sha256": "33867295501648a37ed754648484842ad8329b57971faf4cae96fcd7977f58c4",
+      "sha256": "890fb204c295b9290b294f8e6789fe48f2e8c16aedb4de97e8073cd8787b6ba1",
       "url": "plugins/disk_usage.json"
     },
     {
@@ -49,7 +49,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "d4662b49fb7890e47f9e1b4654adfbe6561d2c735e26c3f88591abeac815bf8a",
+      "sha256": "bac7dcdf4a71da245d29bbcc2c5211d0ed67005235672431d89ac6a4f1633b65",
       "url": "plugins/github_metrics.json"
     },
     {
@@ -59,7 +59,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "4ce8257d29d578edb1ee485fd2215cb34075d17ce2f852e57f3117b6e134cfbe",
+      "sha256": "581b009e41da6493c2dac1b9296d233940115ff5776cfc687ba6b73064c4c4b1",
       "url": "plugins/host_panel.json"
     },
     {
@@ -69,7 +69,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "9fccb15385060b7be581b5ae10e1be159712139378b5909efa36c77e058c37c4",
+      "sha256": "dd27ba7961fa731c8e66e515091f9ccdc45e44591f8b572f89c0ac3a009176c1",
       "url": "plugins/http_example.json"
     },
     {
@@ -79,7 +79,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "402c3404d41bc1e80050e31220350277bf46dadbeefeaf1c7aab3ba65a69e4a1",
+      "sha256": "bbc3b71611a443ec57d97515b569c168c63f8d3a7d79106e32593cc20736a0e4",
       "url": "plugins/json_api.json"
     },
     {
@@ -89,7 +89,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "7a0de73b5dffc11a5385c4497b6919c8d34fe8fa73140a346d63ef41a5216796",
+      "sha256": "93fd5f679b1c2eddced16e22abebca7990ffe8c78bd4224113d5d8048f34b78b",
       "url": "plugins/network_latency.json"
     },
     {
@@ -99,7 +99,7 @@
       "version": "1.1.0",
       "description": "",
       "category": "",
-      "sha256": "ac038de91d6ca8b9f60b82ca2ad39d0da1becbb001553d88e31567bd7e1f220b",
+      "sha256": "a5b6f56d2e8079adc89b1103a9ce42a4570bc70bd77e1db3778510da5aae0700",
       "url": "plugins/network_speed.json"
     },
     {
@@ -109,7 +109,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "23b78030c43d3edca946ce0e65e2f1f0fa422d843a7e7897a509854dc6b350ac",
+      "sha256": "324582cd331469b2a417f5509365d79ee19840f09b974fe4aedbb75dc9098da3",
       "url": "plugins/os_info.json"
     },
     {
@@ -119,7 +119,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "556a12efca4b50c9d0728a76bc992a486432f0b071c846a8076efd84a19097fc",
+      "sha256": "5515fd1a44ccb8c75d5c77d8916aa4f523ead74e45d12fcef430f0be1936a078",
       "url": "plugins/ports.json"
     },
     {
@@ -129,7 +129,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "fb3fd92bb783ac3987ca5e80c971a4eaa46aea576fdb1e98a3d8be19d2775ad0",
+      "sha256": "5e10097cacd1f1de9fb5ae4e6452ac8e68d2aa6e393023c10a94c409a992e6dd",
       "url": "plugins/public_ip.json"
     },
     {
@@ -139,7 +139,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "71ad0d055299cf84aef353877ffbf8495bd886a7536112ecd8f9f7ea39b49310",
+      "sha256": "ed429c5e13ffde379a54981b627fe4ceade82351555f301e9c5ccc5301858164",
       "url": "plugins/realtimesync.json"
     },
     {
@@ -149,7 +149,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "aee6fcc74500ab875562b878d16ffea91fa7f5074dabfba21e50d1174aa1f095",
+      "sha256": "572598f45af71440cf78ea72bbfe291622bb459b413796e331aa907bb305edf0",
       "url": "plugins/rustdesk.json"
     },
     {
@@ -159,7 +159,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "ddba5a75f620373d0c033aa9be09c7f129a8ec76192ba8c4a1007f3cec05f0b4",
+      "sha256": "b352caec9212a63f9f6e9170462b268d70d9eb9323ed97133ea01d6f23005579",
       "url": "plugins/shellclash.json"
     },
     {
@@ -169,7 +169,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "ba2ec06d595c9c2300620800b40a8107ebbf441ed1cd8ceab06ef2d71907a4b6",
+      "sha256": "b1f2e66599f57db6dd477c6c026dd280cbdb5c11dce52d78e75af6d7c3f0b248",
       "url": "plugins/syncthing.json"
     },
     {
@@ -179,7 +179,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "351a8de0aed060bdce5534419918139e13f893ba2a52b7870fdaba0f656df25d",
+      "sha256": "dfe1cd79fe57fae8195530fef1b2c90bd629b6e523273109d72eae70499db499",
       "url": "plugins/system_info.json"
     },
     {
@@ -189,7 +189,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "d298e92e36f01df7a92b70aa3656fb736795ab4a234f28566e6f293f0810a859",
+      "sha256": "a17edf455696abad7fc2b36ab2a49b852b9625c96b69cd7690740a7cd9daecbc",
       "url": "plugins/tailscale.json"
     },
     {
@@ -199,7 +199,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "5383108c50fe6f15c3dca1ad17b2fcfb1bcbfa74ba7537d905b97aa8b899b059",
+      "sha256": "aa0688d7c2e585679d1a73ddd89c87406c95385a9eca822da65ac9069336d924",
       "url": "plugins/term_service.json"
     },
     {
@@ -209,7 +209,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "bfa887b1e06475ed4a51e3a3517c2cada0ac22f11499cdafa34badf7c70f5b6d",
+      "sha256": "75f24055a510ee50eaf4a99cb12b77011428bea2371af94237fa79979338cc14",
       "url": "plugins/vnt.json"
     },
     {
@@ -219,7 +219,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "ef2ade2cdf57b494d25b59cb99b02b11e7a826c956cb68dc8ee913e795cdf16b",
+      "sha256": "4a41a4d2d584c96b4b36987de4f9b8c85aa40d68dc02c967274d3f6d7b4b5b21",
       "url": "plugins/weather.json"
     },
     {
@@ -229,7 +229,7 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "d9c037f88aade565a9b6a748fdfad8e2a864a8c53ec95ca615ad8ddb5674e9c7",
+      "sha256": "44c71e93803d33703f4e6310c423041782bc59e847dca518360e19deb4e64514",
       "url": "plugins/windows_services.json"
     }
   ],
@@ -249,7 +249,7 @@
       "name": "墨黑",
       "version": "1.0.0",
       "description": "",
-      "sha256": "64a04d15110272ba5ad002e9c87c3ca67adac7fb768d543dc6bbf4d690555041",
+      "sha256": "1a94437c000a2a9f9cc67e7d3fa3ae61617422eae04b2f4309df341e1d1a6358",
       "url": "themes/ink.json"
     },
     {
@@ -258,7 +258,7 @@
       "name": "极简白",
       "version": "1.0.0",
       "description": "",
-      "sha256": "eba22c4c2a75fbd467138654f99e539612c99d13593dea5ba98dcbdd5c67b3f3",
+      "sha256": "f8342aac6c621ae3cf88b5d0ff5fb23dc56252433a399d7bbea3e06402672acb",
       "url": "themes/light.json"
     },
     {
@@ -276,7 +276,7 @@
       "name": "凝夜蓝",
       "version": "1.0.0",
       "description": "",
-      "sha256": "6f0c9db46758cc5116b809241b7d8af95391408e2fb6e4bfac7b3fe038e5255e",
+      "sha256": "556cf6f206374d8ac98096d327d4813a3bb5c83fbb92bb54cc728872953dfaf5",
       "url": "themes/navy.json"
     },
     {
@@ -285,7 +285,7 @@
       "name": "暖砂",
       "version": "1.0.0",
       "description": "",
-      "sha256": "f741aa1968860e549a76227696102492b242f9602f94b3bb360d17cf395081cb",
+      "sha256": "7a69732e16f0a472165bd11441427e2610c4790d40bf7779dbe1d0396becdddf",
       "url": "themes/sand.json"
     },
     {
@@ -303,7 +303,7 @@
       "name": "终端绿",
       "version": "1.0.0",
       "description": "",
-      "sha256": "2053ef6c16acf672484769b5e2c6febd130ef46c58e9720aa8c4a4d56fe1a52c",
+      "sha256": "a0d6f9804b39ae56d7b14890614e1aad74dc04f06db2f957167c70ecee4f8cf3",
       "url": "themes/terminal.json"
     },
     {
@@ -312,7 +312,7 @@
       "name": "暗夜紫",
       "version": "1.0.0",
       "description": "",
-      "sha256": "267773c08075e088aaa38f365135dedd40e05fb8bb34a1332ad5d8222306177b",
+      "sha256": "3ce8c96244f2b98cd521da95ff34d922f34fa79007e53cfaf179d447aa3d8107",
       "url": "themes/violet.json"
     }
   ]
