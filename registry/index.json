@@ -1,6 +1,6 @@
 {
   "name": "svc-dashboard local registry",
-  "generatedAt": "2026-12-04 22:22:50",
+  "generatedAt": "2026-12-05 06:32:52",
   "plugins": [
     {
       "id": "cpu_panel",
@@ -166,10 +166,10 @@
       "id": "syncthing",
       "file": "syncthing.json",
       "name": "Syncthing",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "",
       "category": "",
-      "sha256": "49667f245556618a02d92b01358f3d75ff7ae169d31d150a57161d43d06d2ab0",
+      "sha256": "fcb2b03c8f64c9d6921dd4816a4ea9bc22471bdf744e4e7308fdba3ff11f127d",
       "url": "plugins/syncthing.json"
     },
     {

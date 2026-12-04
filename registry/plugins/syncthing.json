@@ -99,57 +99,85 @@
       "show": true
     }
   ],
-  "table": {
-    "from": "devices.rows",
-    "compact": true,
-    "columns": [
-      {
-        "label": "设备",
-        "format": "text",
-        "show": true,
-        "path": "device_name",
-        "width": "26%"
-      },
-      {
-        "label": "设备 ID",
-        "format": "text",
-        "show": true,
-        "path": "device_id_short",
-        "width": "18%"
-      },
-      {
-        "label": "在线",
-        "format": "text",
-        "show": true,
-        "path": "state",
-        "dot": true,
-        "tones": {
-          "在线": 0,
-          "本机": 1,
-          "已暂停": 1,
-          "离线": 2
+  "tables": [
+    {
+      "title": "共享文件夹",
+      "from": "folders.rows",
+      "columns": [
+        {
+          "label": "共享文件夹",
+          "format": "text",
+          "show": true,
+          "path": "label"
         },
-        "width": "12%"
-      },
-      {
-        "label": "地址",
-        "format": "text",
-        "show": true,
-        "path": "address",
-        "width": "24%"
-      },
-      {
-        "label": "已同步",
-        "format": "text",
-        "show": true,
-        "path": "synced",
-        "width": "20%"
-      }
-    ],
-    "show": true
-  },
+        {
+          "label": "状态",
+          "format": "text",
+          "show": true,
+          "path": "state"
+        },
+        {
+          "label": "进度",
+          "format": "pct",
+          "show": true,
+          "path": "pct"
+        }
+      ],
+      "show": true
+    },
+    {
+      "title": "设备",
+      "from": "devices.rows",
+      "compact": true,
+      "columns": [
+        {
+          "label": "设备",
+          "format": "text",
+          "show": true,
+          "path": "device_name",
+          "width": "26%"
+        },
+        {
+          "label": "设备 ID",
+          "format": "text",
+          "show": true,
+          "path": "device_id_short",
+          "width": "18%"
+        },
+        {
+          "label": "在线",
+          "format": "text",
+          "show": true,
+          "path": "state",
+          "dot": true,
+          "tones": {
+            "在线": 0,
+            "本机": 1,
+            "已暂停": 1,
+            "离线": 2
+          },
+          "width": "12%"
+        },
+        {
+          "label": "地址",
+          "format": "text",
+          "show": true,
+          "path": "address",
+          "width": "24%"
+        },
+        {
+          "label": "已同步",
+          "format": "text",
+          "show": true,
+          "path": "synced",
+          "width": "20%"
+        }
+      ],
+      "show": true
+    }
+  ],
   "full": false,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "source": "",
   "_base": {
     "enabled": true,
@@ -253,55 +281,83 @@
         "show": true
       }
     ],
-    "table": {
-      "from": "devices.rows",
-      "compact": true,
-      "columns": [
-        {
-          "label": "设备",
-          "format": "text",
-          "show": true,
-          "path": "device_name",
-          "width": "26%"
-        },
-        {
-          "label": "设备 ID",
-          "format": "text",
-          "show": true,
-          "path": "device_id_short",
-          "width": "18%"
-        },
-        {
-          "label": "在线",
-          "format": "text",
-          "show": true,
-          "path": "state",
-          "dot": true,
-          "tones": {
-            "在线": 0,
-            "本机": 1,
-            "已暂停": 1,
-            "离线": 2
+    "tables": [
+      {
+        "title": "共享文件夹",
+        "from": "folders.rows",
+        "columns": [
+          {
+            "label": "共享文件夹",
+            "format": "text",
+            "show": true,
+            "path": "label"
           },
-          "width": "12%"
-        },
-        {
-          "label": "地址",
-          "format": "text",
-          "show": true,
-          "path": "address",
-          "width": "24%"
-        },
-        {
-          "label": "已同步",
-          "format": "text",
-          "show": true,
-          "path": "synced",
-          "width": "20%"
-        }
-      ],
-      "show": true
-    },
+          {
+            "label": "状态",
+            "format": "text",
+            "show": true,
+            "path": "state"
+          },
+          {
+            "label": "进度",
+            "format": "pct",
+            "show": true,
+            "path": "pct"
+          }
+        ],
+        "show": true
+      },
+      {
+        "title": "设备",
+        "from": "devices.rows",
+        "compact": true,
+        "columns": [
+          {
+            "label": "设备",
+            "format": "text",
+            "show": true,
+            "path": "device_name",
+            "width": "26%"
+          },
+          {
+            "label": "设备 ID",
+            "format": "text",
+            "show": true,
+            "path": "device_id_short",
+            "width": "18%"
+          },
+          {
+            "label": "在线",
+            "format": "text",
+            "show": true,
+            "path": "state",
+            "dot": true,
+            "tones": {
+              "在线": 0,
+              "本机": 1,
+              "已暂停": 1,
+              "离线": 2
+            },
+            "width": "12%"
+          },
+          {
+            "label": "地址",
+            "format": "text",
+            "show": true,
+            "path": "address",
+            "width": "24%"
+          },
+          {
+            "label": "已同步",
+            "format": "text",
+            "show": true,
+            "path": "synced",
+            "width": "20%"
+          }
+        ],
+        "show": true
+      }
+    ],
     "full": false
   },
   "baseHash": "4f23738a0f0ae929491d8f43fff4db5f25f2c12606e0dd5b8d64884a8acf23d7",
