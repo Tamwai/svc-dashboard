@@ -1,0 +1,129 @@
+{
+  "name": "GitHub 指标",
+  "layout": "tiles",
+  "inputs": [
+    {
+      "key": "repo",
+      "label": "项目",
+      "type": "text",
+      "default": "microsoft/vscode",
+      "placeholder": "owner/repo，如 torvalds/linux"
+    }
+  ],
+  "steps": [
+    {
+      "id": "gh",
+      "type": "http",
+      "url": "https://api.github.com/repos/{{vars.repo}}",
+      "method": "GET",
+      "parse": "json",
+      "timeout": 10,
+      "cache": 300,
+      "headers": {
+        "User-Agent": "svc-dashboard",
+        "Accept": "application/vnd.github+json"
+      }
+    }
+  ],
+  "online": {
+    "from": "gh.full_name",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "项目",
+      "from": "gh.full_name",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "Star",
+      "from": "gh.stargazers_count",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "Fork",
+      "from": "gh.forks_count",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "Issues",
+      "from": "gh.open_issues_count",
+      "format": "text",
+      "show": true
+    }
+  ],
+  "version": "1.0.0",
+  "id": "github_metrics",
+  "_default": {
+    "enabled": true,
+    "name": "GitHub 指标",
+    "layout": "tiles",
+    "inputs": [
+      {
+        "key": "repo",
+        "label": "项目",
+        "type": "text",
+        "default": "microsoft/vscode",
+        "placeholder": "owner/repo，如 torvalds/linux"
+      }
+    ],
+    "vars": {
+      "repo": "microsoft/vscode"
+    },
+    "steps": [
+      {
+        "id": "gh",
+        "type": "http",
+        "url": "https://api.github.com/repos/{{vars.repo}}",
+        "method": "GET",
+        "parse": "json",
+        "timeout": 10,
+        "cache": 300,
+        "headers": {
+          "User-Agent": "svc-dashboard",
+          "Accept": "application/vnd.github+json"
+        }
+      }
+    ],
+    "online": {
+      "from": "gh.full_name",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "项目",
+        "from": "gh.full_name",
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "Star",
+        "from": "gh.stargazers_count",
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "Fork",
+        "from": "gh.forks_count",
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "Issues",
+        "from": "gh.open_issues_count",
+        "format": "text",
+        "show": true
+      }
+    ]
+  },
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "repo": "microsoft/vscode"
+  }
+}

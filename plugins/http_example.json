@@ -1,0 +1,85 @@
+{
+  "enabled": false,
+  "name": "HTTP 示例",
+  "type": "http",
+  "url": "http://192.168.1.1:9999/version",
+  "method": "GET",
+  "expect": "json",
+  "timeout": 5,
+  "fields": [
+    {
+      "label": "版本",
+      "path": "version"
+    },
+    {
+      "label": "Meta 内核",
+      "path": "meta"
+    }
+  ],
+  "version": "1.0.0",
+  "source": "",
+  "baseHash": "027d854c243b40f50bcb859c2dadcd35c21b00cb860da9294e724a1fdd2ee987",
+  "_base": {
+    "enabled": false,
+    "name": "HTTP 示例",
+    "steps": [
+      {
+        "id": "api",
+        "type": "http",
+        "url": "http://192.168.1.1:9999/version",
+        "method": "GET",
+        "parse": "json",
+        "timeout": 5,
+        "cache": 10
+      }
+    ],
+    "online": {
+      "from": "api._status",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "版本",
+        "from": "api.version"
+      },
+      {
+        "label": "Meta 内核",
+        "from": "api.meta",
+        "format": "bool"
+      },
+      {
+        "label": "隐藏示例",
+        "from": "api._text",
+        "show": false
+      }
+    ]
+  },
+  "id": "http_example",
+  "scope": {
+    "mode": "single"
+  },
+  "_default": {
+    "enabled": false,
+    "name": "HTTP 示例",
+    "type": "http",
+    "url": "http://192.168.1.1:9999/version",
+    "method": "GET",
+    "expect": "json",
+    "timeout": 5,
+    "fields": [
+      {
+        "label": "版本",
+        "path": "version"
+      },
+      {
+        "label": "Meta 内核",
+        "path": "meta"
+      }
+    ]
+  }
+}

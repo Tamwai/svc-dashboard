@@ -1,0 +1,142 @@
+{
+  "name": "CrossDesk 远程控制",
+  "steps": [
+    {
+      "id": "svc",
+      "type": "service",
+      "services": [
+        "CrossDeskService"
+      ],
+      "cache": 5
+    },
+    {
+      "id": "ver",
+      "type": "command",
+      "cmd": "$v=(Get-Item -LiteralPath 'C:\\Program Files (x86)\\CrossDesk\\CrossDesk.exe').VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+      "parse": "text",
+      "cache": 86400
+    }
+  ],
+  "online": {
+    "from": "svc.rows.0.status",
+    "equals": "Running"
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    },
+    {
+      "label": "PID",
+      "from": "svc.rows.0.pid"
+    },
+    {
+      "label": "内存",
+      "from": "svc.rows.0.memMB",
+      "format": "mb"
+    },
+    {
+      "label": "版本",
+      "from": "ver._text"
+    }
+  ],
+  "_default": {
+    "enabled": true,
+    "name": "CrossDesk 远程控制",
+    "steps": [
+      {
+        "id": "svc",
+        "type": "service",
+        "services": [
+          "CrossDeskService"
+        ],
+        "cache": 5
+      },
+      {
+        "id": "ver",
+        "type": "command",
+        "cmd": "$v=(Get-Item -LiteralPath 'C:\\Program Files (x86)\\CrossDesk\\CrossDesk.exe').VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+        "parse": "text",
+        "cache": 86400
+      }
+    ],
+    "online": {
+      "from": "svc.rows.0.status",
+      "equals": "Running"
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "PID",
+        "from": "svc.rows.0.pid"
+      },
+      {
+        "label": "内存",
+        "from": "svc.rows.0.memMB",
+        "format": "mb"
+      },
+      {
+        "label": "版本",
+        "from": "ver._text"
+      }
+    ]
+  },
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "CrossDesk 远程控制",
+    "steps": [
+      {
+        "id": "svc",
+        "type": "service",
+        "services": [
+          "CrossDeskService"
+        ],
+        "cache": 5
+      },
+      {
+        "id": "ver",
+        "type": "command",
+        "cmd": "$v=(Get-Item -LiteralPath 'C:\\Program Files (x86)\\CrossDesk\\CrossDesk.exe').VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+        "parse": "text",
+        "cache": 86400
+      }
+    ],
+    "online": {
+      "from": "svc.rows.0.status",
+      "equals": "Running"
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "PID",
+        "from": "svc.rows.0.pid"
+      },
+      {
+        "label": "内存",
+        "from": "svc.rows.0.memMB",
+        "format": "mb"
+      },
+      {
+        "label": "版本",
+        "from": "ver._text"
+      }
+    ]
+  },
+  "baseHash": "9294c0e8ea05313fcab838fba3f65926b28507df9678e8228864f6fff81263f8",
+  "id": "crossdesk",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

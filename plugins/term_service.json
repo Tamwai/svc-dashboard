@@ -1,0 +1,121 @@
+{
+  "name": "远程桌面",
+  "steps": [
+    {
+      "id": "svc",
+      "type": "service",
+      "services": [
+        "TermService"
+      ],
+      "cache": 5
+    }
+  ],
+  "online": {
+    "from": "svc.rows.0.status",
+    "equals": "Running"
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    },
+    {
+      "label": "PID",
+      "from": "svc.rows.0.pid"
+    },
+    {
+      "label": "内存",
+      "from": "svc.rows.0.memMB",
+      "format": "mb"
+    },
+    {
+      "label": "启动",
+      "from": "svc.rows.0.startType"
+    }
+  ],
+  "_default": {
+    "enabled": true,
+    "name": "远程桌面",
+    "steps": [
+      {
+        "id": "svc",
+        "type": "service",
+        "services": [
+          "TermService"
+        ],
+        "cache": 5
+      }
+    ],
+    "online": {
+      "from": "svc.rows.0.status",
+      "equals": "Running"
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "PID",
+        "from": "svc.rows.0.pid"
+      },
+      {
+        "label": "内存",
+        "from": "svc.rows.0.memMB",
+        "format": "mb"
+      },
+      {
+        "label": "启动",
+        "from": "svc.rows.0.startType"
+      }
+    ]
+  },
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "远程桌面",
+    "steps": [
+      {
+        "id": "svc",
+        "type": "service",
+        "services": [
+          "TermService"
+        ],
+        "cache": 5
+      }
+    ],
+    "online": {
+      "from": "svc.rows.0.status",
+      "equals": "Running"
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "PID",
+        "from": "svc.rows.0.pid"
+      },
+      {
+        "label": "内存",
+        "from": "svc.rows.0.memMB",
+        "format": "mb"
+      },
+      {
+        "label": "启动",
+        "from": "svc.rows.0.startType"
+      }
+    ]
+  },
+  "baseHash": "ccc996b9af2c96a869180494dc1571405f185385da580c00c98222008e5790a2",
+  "id": "term_service",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

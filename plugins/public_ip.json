@@ -1,0 +1,85 @@
+{
+  "name": "公网 IP",
+  "steps": [
+    {
+      "id": "ip",
+      "type": "http",
+      "url": [
+        "https://api.ipify.org?format=json",
+        "https://ipinfo.io/json"
+      ],
+      "parse": "json",
+      "cache": 600
+    }
+  ],
+  "online": {
+    "from": "ip.ip",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "公网 IP",
+      "from": "ip.ip"
+    }
+  ],
+  "_default": {
+    "enabled": true,
+    "name": "公网 IP",
+    "steps": [
+      {
+        "id": "ip",
+        "type": "http",
+        "url": [
+          "https://api.ipify.org?format=json",
+          "https://ipinfo.io/json"
+        ],
+        "parse": "json",
+        "cache": 600
+      }
+    ],
+    "online": {
+      "from": "ip.ip",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "公网 IP",
+        "from": "ip.ip"
+      }
+    ]
+  },
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "公网 IP",
+    "steps": [
+      {
+        "id": "ip",
+        "type": "http",
+        "url": [
+          "https://api.ipify.org?format=json",
+          "https://ipinfo.io/json"
+        ],
+        "parse": "json",
+        "cache": 600
+      }
+    ],
+    "online": {
+      "from": "ip.ip",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "公网 IP",
+        "from": "ip.ip"
+      }
+    ]
+  },
+  "baseHash": "f6cbb03187a923849d2e1ba76f30f7dc5ed23034228d6afd7330eda7d0c73185",
+  "id": "public_ip",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "name": "关键端口",
+  "layout": "inline",
+  "steps": [
+    {
+      "id": "ports",
+      "type": "command",
+      "cmd": "$list=80,443,22,3389,3306,5432,6379,8080; $lp=@(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort); $rows=foreach($p in $list){ $on=if($lp -contains $p){1}else{0}; [pscustomobject]@{port=$p;listen=$on;state=@('未监听','监听中')[$on]} }; $down=@($rows | Where-Object { $_.listen -eq 0 } | ForEach-Object { $_.port }); $missing=if($down.Count){'未监听端口：'+($down -join '、')}else{'全部端口监听正常'}; [pscustomobject]@{rows=@($rows);up=@($rows|Where-Object {$_.listen -eq 1}).Count;down=$down.Count;missing=$missing}|ConvertTo-Json -Compress -Depth 4",
+      "parse": "json",
+      "cache": 10
+    }
+  ],
+  "online": {
+    "from": "ports.rows",
+    "allPath": "listen",
+    "equals": 1
+  },
+  "fields": [
+    {
+      "label": "监听中",
+      "from": "ports.up",
+      "dot": true,
+      "tones": {
+        "0": 2
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "未监听",
+      "from": "ports.down",
+      "dot": true,
+      "threshold": {
+        "bad": 1
+      },
+      "format": "text",
+      "show": true
+    }
+  ],
+  "table": {
+    "from": "ports.rows",
+    "columns": [
+      {
+        "label": "端口",
+        "format": "text",
+        "show": true,
+        "path": "port"
+      },
+      {
+        "label": "状态",
+        "format": "text",
+        "show": true,
+        "path": "state",
+        "dot": true
+      }
+    ],
+    "show": true
+  },
+  "subline": [
+    "ports.missing"
+  ],
+  "version": "1.0.0",
+  "source": "",
+  "baseHash": "203132d92bd06dd086a770ed9ab649a4c00b2b39c305def63c18a411fd010831",
+  "id": "ports",
+  "full": false,
+  "_default": {
+    "enabled": true,
+    "name": "关键端口",
+    "layout": "inline",
+    "steps": [
+      {
+        "id": "ports",
+        "type": "command",
+        "cmd": "$list=80,443,22,3389,3306,5432,6379,8080; $lp=@(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort); $rows=foreach($p in $list){ $on=if($lp -contains $p){1}else{0}; [pscustomobject]@{port=$p;listen=$on;state=@('未监听','监听中')[$on]} }; $down=@($rows | Where-Object { $_.listen -eq 0 } | ForEach-Object { $_.port }); $missing=if($down.Count){'未监听端口：'+($down -join '、')}else{'全部端口监听正常'}; [pscustomobject]@{rows=@($rows);up=@($rows|Where-Object {$_.listen -eq 1}).Count;down=$down.Count;missing=$missing}|ConvertTo-Json -Compress -Depth 4",
+        "parse": "json",
+        "cache": 10
+      }
+    ],
+    "online": {
+      "from": "ports.rows",
+      "allPath": "listen",
+      "equals": 1
+    },
+    "fields": [
+      {
+        "label": "监听中",
+        "from": "ports.up",
+        "dot": true,
+        "tones": {
+          "0": 2
+        }
+      },
+      {
+        "label": "未监听",
+        "from": "ports.down",
+        "dot": true,
+        "threshold": {
+          "bad": 1
+        }
+      }
+    ],
+    "table": {
+      "from": "ports.rows",
+      "compact": true,
+      "maxRows": 8,
+      "columns": [
+        {
+          "label": "端口",
+          "path": "port",
+          "width": "88px"
+        },
+        {
+          "label": "状态",
+          "path": "state",
+          "dot": true,
+          "tones": {
+            "监听中": 0,
+            "未监听": 2
+          }
+        }
+      ]
+    },
+    "subline": [
+      "ports.missing"
+    ]
+  },
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

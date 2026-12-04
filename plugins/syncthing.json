@@ -1,0 +1,256 @@
+{
+  "name": "Syncthing",
+  "steps": [
+    {
+      "id": "key",
+      "type": "file",
+      "path": "%LOCALAPPDATA%\\Syncthing\\config.xml",
+      "parse": "text",
+      "regex": "<apikey>\\s*([^<\\s]+)\\s*</apikey>",
+      "cache": 86400
+    },
+    {
+      "id": "status",
+      "type": "http",
+      "url": "http://127.0.0.1:8384/rest/system/status",
+      "headers": {
+        "X-API-Key": "{{key._match}}"
+      },
+      "parse": "json",
+      "cache": 10
+    },
+    {
+      "id": "version",
+      "type": "http",
+      "url": "http://127.0.0.1:8384/rest/system/version",
+      "headers": {
+        "X-API-Key": "{{key._match}}"
+      },
+      "parse": "json",
+      "cache": 86400
+    },
+    {
+      "id": "conf",
+      "type": "http",
+      "url": "http://127.0.0.1:8384/rest/system/config",
+      "headers": {
+        "X-API-Key": "{{key._match}}"
+      },
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "folders",
+      "type": "foreach",
+      "from": "conf.folders",
+      "as": "f",
+      "step": {
+        "id": "db",
+        "type": "http",
+        "url": "http://127.0.0.1:8384/rest/db/status?folder={{f.id}}",
+        "headers": {
+          "X-API-Key": "{{key._match}}"
+        },
+        "parse": "json",
+        "cache": 10
+      },
+      "collect": {
+        "label": "{{f.label}}",
+        "state": "{{db.state}}",
+        "pct": "{{db.completion}}",
+        "paused": "{{f.paused}}"
+      }
+    }
+  ],
+  "online": {
+    "from": "status._status",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online",
+      "show": true
+    },
+    {
+      "label": "版本",
+      "from": "version.version",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "运行",
+      "from": "status.uptime",
+      "format": "uptime",
+      "show": true
+    },
+    {
+      "label": "文件夹",
+      "from": "conf.folders",
+      "format": "count",
+      "show": true
+    }
+  ],
+  "table": {
+    "from": "folders.rows",
+    "columns": [
+      {
+        "label": "共享文件夹",
+        "format": "text",
+        "show": true,
+        "path": "label"
+      },
+      {
+        "label": "状态",
+        "format": "text",
+        "show": true,
+        "path": "state"
+      },
+      {
+        "label": "进度",
+        "format": "pct",
+        "show": true,
+        "path": "pct"
+      }
+    ],
+    "show": true
+  },
+  "full": false,
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "Syncthing",
+    "steps": [
+      {
+        "id": "key",
+        "type": "file",
+        "path": "%LOCALAPPDATA%\\Syncthing\\config.xml",
+        "parse": "text",
+        "regex": "<apikey>\\s*([^<\\s]+)\\s*</apikey>",
+        "cache": 86400
+      },
+      {
+        "id": "status",
+        "type": "http",
+        "url": "http://127.0.0.1:8384/rest/system/status",
+        "headers": {
+          "X-API-Key": "{{key._match}}"
+        },
+        "parse": "json",
+        "cache": 10
+      },
+      {
+        "id": "version",
+        "type": "http",
+        "url": "http://127.0.0.1:8384/rest/system/version",
+        "headers": {
+          "X-API-Key": "{{key._match}}"
+        },
+        "parse": "json",
+        "cache": 86400
+      },
+      {
+        "id": "conf",
+        "type": "http",
+        "url": "http://127.0.0.1:8384/rest/system/config",
+        "headers": {
+          "X-API-Key": "{{key._match}}"
+        },
+        "parse": "json",
+        "cache": 30
+      },
+      {
+        "id": "folders",
+        "type": "foreach",
+        "from": "conf.folders",
+        "as": "f",
+        "step": {
+          "id": "db",
+          "type": "http",
+          "url": "http://127.0.0.1:8384/rest/db/status?folder={{f.id}}",
+          "headers": {
+            "X-API-Key": "{{key._match}}"
+          },
+          "parse": "json",
+          "cache": 10
+        },
+        "collect": {
+          "label": "{{f.label}}",
+          "state": "{{db.state}}",
+          "pct": "{{db.completion}}",
+          "paused": "{{f.paused}}"
+        }
+      }
+    ],
+    "online": {
+      "from": "status._status",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online",
+        "show": true
+      },
+      {
+        "label": "版本",
+        "from": "version.version",
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "运行",
+        "from": "status.uptime",
+        "format": "uptime",
+        "show": true
+      },
+      {
+        "label": "文件夹",
+        "from": "conf.folders",
+        "format": "count",
+        "show": true
+      }
+    ],
+    "table": {
+      "from": "folders.rows",
+      "columns": [
+        {
+          "label": "共享文件夹",
+          "format": "text",
+          "show": false,
+          "path": "label"
+        },
+        {
+          "label": "状态",
+          "format": "text",
+          "show": false,
+          "path": "state"
+        },
+        {
+          "label": "进度",
+          "format": "pct",
+          "show": false,
+          "path": "pct"
+        }
+      ]
+    },
+    "full": false
+  },
+  "baseHash": "4f23738a0f0ae929491d8f43fff4db5f25f2c12606e0dd5b8d64884a8acf23d7",
+  "id": "syncthing",
+  "_default": {
+    "enabled": true,
+    "name": "Syncthing",
+    "type": "syncthing",
+    "api": "http://127.0.0.1:8384",
+    "apiKeyFrom": "%LOCALAPPDATA%\\Syncthing\\config.xml",
+    "showFolders": true
+  },
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

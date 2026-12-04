@@ -1,0 +1,91 @@
+{
+  "name": "CPU",
+  "steps": [
+    {
+      "id": "cpu",
+      "type": "command",
+      "cmd": "$pr=Get-CimInstance Win32_Processor; $c=($pr|Measure-Object -Property LoadPercentage -Average).Average; [pscustomobject]@{used=$c}|ConvertTo-Json -Compress",
+      "parse": "json",
+      "cache": 5
+    }
+  ],
+  "online": {
+    "from": "cpu.used",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "CPU 使用率",
+      "from": "cpu.used",
+      "unit": "%",
+      "bar": true,
+      "indicator": "ring",
+      "ringSize": "lg",
+      "headColor": true,
+      "threshold": {
+        "warn": 60,
+        "bad": 85
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "CPU 使用率（条）",
+      "from": "cpu.used",
+      "unit": "%",
+      "bar": true,
+      "indicator": "bar",
+      "format": "text",
+      "show": true
+    }
+  ],
+  "version": "1.0.0",
+  "source": "",
+  "baseHash": "ee9115f59ae1009c738cd5d2ca79eb66a99c785ac65e8dc5866bfc8cc2227640",
+  "id": "cpu_panel",
+  "full": false,
+  "interval": 1,
+  "_default": {
+    "enabled": true,
+    "name": "CPU",
+    "steps": [
+      {
+        "id": "cpu",
+        "type": "command",
+        "cmd": "$pr=Get-CimInstance Win32_Processor; $c=($pr|Measure-Object -Property LoadPercentage -Average).Average; $p0=$pr|Select-Object -First 1; $freq=[math]::Round($p0.CurrentClockSpeed/1000,2); $fpct=[math]::Round(100*$p0.CurrentClockSpeed/[math]::Max(1,$p0.MaxClockSpeed),1); [pscustomobject]@{used=$c;freq=$freq;fpct=$fpct}|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 5
+      }
+    ],
+    "online": {
+      "from": "cpu.used",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "CPU 使用率",
+        "from": "cpu.used",
+        "unit": "%",
+        "bar": true,
+        "indicator": "ring",
+        "ringSize": "lg",
+        "headColor": true,
+        "threshold": {
+          "warn": 60,
+          "bad": 85
+        }
+      },
+      {
+        "label": "CPU 频率",
+        "from": "cpu.freq",
+        "unit": "GHz",
+        "bar": "cpu.fpct",
+        "indicator": "bar"
+      }
+    ]
+  },
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

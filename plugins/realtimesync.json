@@ -1,0 +1,193 @@
+{
+  "name": "RealTimeSync",
+  "full": false,
+  "steps": [
+    {
+      "id": "rts",
+      "type": "command",
+      "cmd": "$names=@('RealTimeSync','RealTimeSync_x64'); $r=foreach($n in $names){ $p=Get-Process -Name $n -ErrorAction SilentlyContinue | Select-Object -First 1; if($p){ $v=$p.MainModule.FileVersionInfo; [pscustomobject]@{name=$p.ProcessName;pid=$p.Id;memMB=[math]::Round($p.WorkingSet64/1MB,1);ver=$v.FileVersion} } else { [pscustomobject]@{name=$n;pid=0;memMB=0;ver=''} } }; $r|ConvertTo-Json -Compress",
+      "parse": "json",
+      "cache": 10
+    }
+  ],
+  "online": {
+    "from": "rts.rows.0.pid",
+    "notEquals": "0"
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    },
+    {
+      "label": "主进程 PID",
+      "from": "rts.rows.0.pid",
+      "num": true
+    },
+    {
+      "label": "内存",
+      "from": "rts.rows.0.memMB",
+      "format": "mb"
+    },
+    {
+      "label": "版本",
+      "from": "rts.rows.0.ver"
+    }
+  ],
+  "table": {
+    "from": "rts.rows",
+    "columns": [
+      {
+        "label": "进程",
+        "path": "name"
+      },
+      {
+        "label": "PID",
+        "path": "pid",
+        "num": true
+      },
+      {
+        "label": "内存",
+        "path": "memMB",
+        "format": "mb"
+      },
+      {
+        "label": "版本",
+        "path": "ver"
+      }
+    ]
+  },
+  "_default": {
+    "enabled": true,
+    "name": "RealTimeSync",
+    "full": false,
+    "steps": [
+      {
+        "id": "rts",
+        "type": "command",
+        "cmd": "$names=@('RealTimeSync','RealTimeSync_x64'); $r=foreach($n in $names){ $p=Get-Process -Name $n -ErrorAction SilentlyContinue | Select-Object -First 1; if($p){ $v=$p.MainModule.FileVersionInfo; [pscustomobject]@{name=$p.ProcessName;pid=$p.Id;memMB=[math]::Round($p.WorkingSet64/1MB,1);ver=$v.FileVersion} } else { [pscustomobject]@{name=$n;pid=0;memMB=0;ver=''} } }; $r|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 10
+      }
+    ],
+    "online": {
+      "from": "rts.rows.0.pid",
+      "notEquals": "0"
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "主进程 PID",
+        "from": "rts.rows.0.pid",
+        "num": true
+      },
+      {
+        "label": "内存",
+        "from": "rts.rows.0.memMB",
+        "format": "mb"
+      },
+      {
+        "label": "版本",
+        "from": "rts.rows.0.ver"
+      }
+    ],
+    "table": {
+      "from": "rts.rows",
+      "columns": [
+        {
+          "label": "进程",
+          "path": "name"
+        },
+        {
+          "label": "PID",
+          "path": "pid",
+          "num": true
+        },
+        {
+          "label": "内存",
+          "path": "memMB",
+          "format": "mb"
+        },
+        {
+          "label": "版本",
+          "path": "ver"
+        }
+      ]
+    }
+  },
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "RealTimeSync",
+    "full": false,
+    "steps": [
+      {
+        "id": "rts",
+        "type": "command",
+        "cmd": "$names=@('RealTimeSync','RealTimeSync_x64'); $r=foreach($n in $names){ $p=Get-Process -Name $n -ErrorAction SilentlyContinue | Select-Object -First 1; if($p){ $v=$p.MainModule.FileVersionInfo; [pscustomobject]@{name=$p.ProcessName;pid=$p.Id;memMB=[math]::Round($p.WorkingSet64/1MB,1);ver=$v.FileVersion} } else { [pscustomobject]@{name=$n;pid=0;memMB=0;ver=''} } }; $r|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 10
+      }
+    ],
+    "online": {
+      "from": "rts.rows.0.pid",
+      "notEquals": "0"
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "主进程 PID",
+        "from": "rts.rows.0.pid",
+        "num": true
+      },
+      {
+        "label": "内存",
+        "from": "rts.rows.0.memMB",
+        "format": "mb"
+      },
+      {
+        "label": "版本",
+        "from": "rts.rows.0.ver"
+      }
+    ],
+    "table": {
+      "from": "rts.rows",
+      "columns": [
+        {
+          "label": "进程",
+          "path": "name"
+        },
+        {
+          "label": "PID",
+          "path": "pid",
+          "num": true
+        },
+        {
+          "label": "内存",
+          "path": "memMB",
+          "format": "mb"
+        },
+        {
+          "label": "版本",
+          "path": "ver"
+        }
+      ]
+    }
+  },
+  "baseHash": "16ce2fdb83425d0d2a6aa1b78fe5c189518fd3947f9549e08523a4de97ad394e",
+  "id": "realtimesync",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

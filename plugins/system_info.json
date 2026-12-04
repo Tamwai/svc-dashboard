@@ -1,0 +1,174 @@
+{
+  "name": "本机资源",
+  "steps": [
+    {
+      "id": "sys",
+      "type": "command",
+      "cmd": "$o=Get-CimInstance Win32_OperatingSystem; $pr=Get-CimInstance Win32_Processor; $c=($pr|Measure-Object -Property LoadPercentage -Average).Average; $t=[math]::Round($o.TotalVisibleMemorySize/1MB,1); $f=[math]::Round($o.FreePhysicalMemory/1MB,1); $u=[math]::Round($t-$f,1); $p=[math]::Round(($t-$f)/$t*100,1); $up=[math]::Round(((Get-Date)-$o.LastBootUpTime).TotalSeconds); $ip=(Get-NetIPAddress -AddressFamily IPv4|Where-Object {$_.IPAddress -ne '127.0.0.1' -and $_.PrefixOrigin -ne 'WellKnown'}|Select-Object -First 1 -ExpandProperty IPAddress); [pscustomobject]@{cpu=$c;memUsed=$u;memTotal=$t;memPct=$p;uptimeSec=$up;ip=$ip;host=$env:COMPUTERNAME}|ConvertTo-Json -Compress",
+      "parse": "json",
+      "cache": 5
+    },
+    {
+      "id": "pub",
+      "type": "http",
+      "url": [
+        "https://api.ipify.org?format=json",
+        "https://ipinfo.io/json"
+      ],
+      "parse": "json",
+      "cache": 600
+    }
+  ],
+  "online": {
+    "from": "sys.cpu",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "CPU 占用",
+      "from": "sys.cpu",
+      "unit": "%",
+      "bar": true,
+      "indicator": "ring",
+      "headColor": true,
+      "threshold": {
+        "warn": 60,
+        "bad": 85
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "内存",
+      "from": "sys.memUsed",
+      "unit": "GB",
+      "bar": "sys.memPct",
+      "indicator": "ring",
+      "threshold": {
+        "warn": 70,
+        "bad": 88
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "内存总量",
+      "from": "sys.memTotal",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "已开机",
+      "from": "sys.uptimeSec",
+      "format": "uptime",
+      "show": true
+    },
+    {
+      "label": "内网 IP",
+      "from": "sys.ip",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "主机名",
+      "from": "sys.host",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "公网 IP",
+      "from": "pub.ip",
+      "format": "text",
+      "show": true
+    }
+  ],
+  "full": false,
+  "version": "1.0.0",
+  "source": "",
+  "baseHash": "8331a193d9a995141032a32c2dbcc8fcc0d489e6a012899eaa6da9e2d48f4cf7",
+  "id": "system_info",
+  "_default": {
+    "enabled": true,
+    "name": "本机资源",
+    "steps": [
+      {
+        "id": "sys",
+        "type": "command",
+        "cmd": "$o=Get-CimInstance Win32_OperatingSystem; $pr=Get-CimInstance Win32_Processor; $c=($pr|Measure-Object -Property LoadPercentage -Average).Average; $p0=$pr|Select-Object -First 1; $freq=[math]::Round($p0.CurrentClockSpeed/1000,2); $fpct=[math]::Round(100*$p0.CurrentClockSpeed/[math]::Max(1,$p0.MaxClockSpeed),1); $t=[math]::Round($o.TotalVisibleMemorySize/1MB,1); $f=[math]::Round($o.FreePhysicalMemory/1MB,1); $u=[math]::Round($t-$f,1); $p=[math]::Round(($t-$f)/$t*100,1); $up=[math]::Round(((Get-Date)-$o.LastBootUpTime).TotalSeconds); $ip=(Get-NetIPAddress -AddressFamily IPv4|Where-Object {$_.IPAddress -ne '127.0.0.1' -and $_.PrefixOrigin -ne 'WellKnown'}|Select-Object -First 1 -ExpandProperty IPAddress); [pscustomobject]@{cpu=$c;freq=$freq;freqPct=$fpct;memUsed=$u;memTotal=$t;memPct=$p;uptimeSec=$up;ip=$ip;host=$env:COMPUTERNAME}|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 5
+      },
+      {
+        "id": "pub",
+        "type": "http",
+        "url": [
+          "https://api.ipify.org?format=json",
+          "https://ipinfo.io/json"
+        ],
+        "parse": "json",
+        "cache": 600
+      }
+    ],
+    "online": {
+      "from": "sys.cpu",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "CPU 占用",
+        "from": "sys.cpu",
+        "unit": "%",
+        "bar": true,
+        "indicator": "ring",
+        "threshold": {
+          "warn": 60,
+          "bad": 85
+        }
+      },
+      {
+        "label": "CPU 频率",
+        "from": "sys.freq",
+        "unit": "GHz",
+        "bar": "sys.freqPct",
+        "indicator": "ring"
+      },
+      {
+        "label": "内存",
+        "from": "sys.memUsed",
+        "unit": "GB",
+        "bar": "sys.memPct",
+        "indicator": "bar",
+        "threshold": {
+          "warn": 70,
+          "bad": 88
+        }
+      },
+      {
+        "label": "内存总量",
+        "from": "sys.memTotal",
+        "unit": "GB"
+      },
+      {
+        "label": "已开机",
+        "from": "sys.uptimeSec",
+        "format": "uptime"
+      },
+      {
+        "label": "内网 IP",
+        "from": "sys.ip"
+      },
+      {
+        "label": "主机名",
+        "from": "sys.host"
+      },
+      {
+        "label": "公网 IP",
+        "from": "pub.ip"
+      }
+    ]
+  },
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

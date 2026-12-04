@@ -1,0 +1,116 @@
+{
+  "name": "内存",
+  "steps": [
+    {
+      "id": "m",
+      "type": "command",
+      "cmd": "$o=Get-CimInstance Win32_OperatingSystem; $t=[math]::Round($o.TotalVisibleMemorySize/1MB,1); $f=[math]::Round($o.FreePhysicalMemory/1MB,1); $u=[math]::Round($t-$f,1); $p=[math]::Round(($t-$f)/$t*100,1); [pscustomobject]@{used=$u;total=$t;pct=$p}|ConvertTo-Json -Compress",
+      "parse": "json",
+      "cache": 5
+    }
+  ],
+  "online": {
+    "from": "m.used",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "内存占用",
+      "from": "m.used",
+      "unit": "GB",
+      "bar": "m.pct",
+      "indicator": "ring",
+      "ringSize": "lg",
+      "headColor": true,
+      "threshold": {
+        "warn": 70,
+        "bad": 88
+      }
+    },
+    {
+      "label": "内存总量",
+      "from": "m.total",
+      "unit": "GB",
+      "bar": "m.pct",
+      "indicator": "bar"
+    }
+  ],
+  "_default": {
+    "enabled": true,
+    "name": "主机",
+    "steps": [
+      {
+        "id": "m",
+        "type": "command",
+        "cmd": "$o=Get-CimInstance Win32_OperatingSystem; $t=[math]::Round($o.TotalVisibleMemorySize/1MB,1); $f=[math]::Round($o.FreePhysicalMemory/1MB,1); $u=[math]::Round($t-$f,1); $p=[math]::Round(($t-$f)/$t*100,1); [pscustomobject]@{used=$u;total=$t;pct=$p}|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 5
+      }
+    ],
+    "online": {
+      "from": "m.used",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "内存占用",
+        "from": "m.used",
+        "unit": "GB",
+        "bar": "m.pct",
+        "indicator": "ring",
+        "ringSize": "lg",
+        "threshold": {
+          "warn": 70,
+          "bad": 88
+        }
+      }
+    ]
+  },
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "内存",
+    "steps": [
+      {
+        "id": "m",
+        "type": "command",
+        "cmd": "$o=Get-CimInstance Win32_OperatingSystem; $t=[math]::Round($o.TotalVisibleMemorySize/1MB,1); $f=[math]::Round($o.FreePhysicalMemory/1MB,1); $u=[math]::Round($t-$f,1); $p=[math]::Round(($t-$f)/$t*100,1); [pscustomobject]@{used=$u;total=$t;pct=$p}|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 5
+      }
+    ],
+    "online": {
+      "from": "m.used",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "内存占用",
+        "from": "m.used",
+        "unit": "GB",
+        "bar": "m.pct",
+        "indicator": "ring",
+        "ringSize": "lg",
+        "headColor": true,
+        "threshold": {
+          "warn": 70,
+          "bad": 88
+        }
+      },
+      {
+        "label": "内存总量",
+        "from": "m.total",
+        "unit": "GB",
+        "bar": "m.pct",
+        "indicator": "bar"
+      }
+    ]
+  },
+  "baseHash": "eeaf7ec725fcaa9f46b2149eebe206c1bce8517eae6c58628bc4b49638084f2f",
+  "id": "host_panel",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

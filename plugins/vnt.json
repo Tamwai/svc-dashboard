@@ -1,0 +1,357 @@
+{
+  "name": "VNT 组网",
+  "steps": [
+    {
+      "id": "token",
+      "type": "file",
+      "path": "%APPDATA%\\com.vnt.desktop\\web_access.toml",
+      "parse": "text",
+      "regex": "token\\s*=\\s*\"([^\"]+)\"",
+      "cache": 86400
+    },
+    {
+      "id": "inst",
+      "type": "http",
+      "url": "http://127.0.0.1:19099/api/instances",
+      "headers": {
+        "Authorization": "Bearer {{token._match}}"
+      },
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "info",
+      "type": "http",
+      "url": "http://127.0.0.1:19099/api/info?file_name={{inst.data.0.file_name}}",
+      "headers": {
+        "Authorization": "Bearer {{token._match}}"
+      },
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "peers",
+      "type": "http",
+      "url": "http://127.0.0.1:19099/api/peers?file_name={{inst.data.0.file_name}}",
+      "headers": {
+        "Authorization": "Bearer {{token._match}}"
+      },
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "peertab",
+      "type": "foreach",
+      "from": "peers.data",
+      "as": "p",
+      "step": {
+        "id": "one",
+        "type": "command",
+        "cmd": "echo ok",
+        "cache": 86400
+      },
+      "collect": {
+        "name": "{{p.name}}",
+        "ip": "{{p.ip}}",
+        "online": "{{p.online}}",
+        "version": "{{p.version}}",
+        "type": "{{p.client_type}}",
+        "rtt": "{{p.route.rtt}}"
+      },
+      "cache": 30
+    },
+    {
+      "id": "onlineNames",
+      "type": "command",
+      "cmd": "$t=(Get-Content -LiteralPath \"$env:APPDATA\\com.vnt.desktop\\web_access.toml\" -Raw); $tok=[regex]::Match($t,'token\\s*=\\s*\"([^\"]+)\"').Groups[1].Value; $h=@{Authorization=\"Bearer $tok\"}; $ins=Invoke-RestMethod 'http://127.0.0.1:19099/api/instances' -Headers $h; $fn=$ins.data[0].file_name; $ps=Invoke-RestMethod ('http://127.0.0.1:19099/api/peers?file_name='+[uri]::EscapeDataString($fn)) -Headers $h; ($ps.data|Where-Object{$_.online}|ForEach-Object{$_.name+'('+$_.ip+')'}) -join '、'",
+      "parse": "text",
+      "cache": 30
+    }
+  ],
+  "online": {
+    "from": "info.data.status",
+    "equals": "running"
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online",
+      "show": true
+    },
+    {
+      "label": "配置名",
+      "from": "info.data.current_config_name",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "虚拟 IP",
+      "from": "info.data.ip",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "在线设备",
+      "from": "info.data.online_client_num",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "在线名单",
+      "from": "onlineNames._text",
+      "format": "text",
+      "show": false
+    },
+    {
+      "label": "版本",
+      "from": "info.data.version",
+      "format": "text",
+      "show": true
+    }
+  ],
+  "table": {
+    "from": "peertab.rows",
+    "columns": [
+      {
+        "label": "设备",
+        "format": "text",
+        "show": true,
+        "path": "name"
+      },
+      {
+        "label": "IP",
+        "format": "text",
+        "show": true,
+        "path": "ip"
+      },
+      {
+        "label": "在线",
+        "format": "bool",
+        "show": true,
+        "path": "online",
+        "dot": true
+      },
+      {
+        "label": "版本",
+        "format": "text",
+        "show": true,
+        "path": "version"
+      },
+      {
+        "label": "延迟",
+        "format": "text",
+        "show": true,
+        "path": "rtt"
+      }
+    ],
+    "show": true
+  },
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "VNT 组网",
+    "steps": [
+      {
+        "id": "token",
+        "type": "file",
+        "path": "%APPDATA%\\com.vnt.desktop\\web_access.toml",
+        "parse": "text",
+        "regex": "token\\s*=\\s*\"([^\"]+)\"",
+        "cache": 86400
+      },
+      {
+        "id": "inst",
+        "type": "http",
+        "url": "http://127.0.0.1:19099/api/instances",
+        "headers": {
+          "Authorization": "Bearer {{token._match}}"
+        },
+        "parse": "json",
+        "cache": 30
+      },
+      {
+        "id": "info",
+        "type": "http",
+        "url": "http://127.0.0.1:19099/api/info?file_name={{inst.data.0.file_name}}",
+        "headers": {
+          "Authorization": "Bearer {{token._match}}"
+        },
+        "parse": "json",
+        "cache": 30
+      },
+      {
+        "id": "peers",
+        "type": "http",
+        "url": "http://127.0.0.1:19099/api/peers?file_name={{inst.data.0.file_name}}",
+        "headers": {
+          "Authorization": "Bearer {{token._match}}"
+        },
+        "parse": "json",
+        "cache": 30
+      },
+      {
+        "id": "peertab",
+        "type": "foreach",
+        "from": "peers.data",
+        "as": "p",
+        "step": {
+          "id": "one",
+          "type": "command",
+          "cmd": "echo ok",
+          "cache": 86400
+        },
+        "collect": {
+          "name": "{{p.name}}",
+          "ip": "{{p.ip}}",
+          "online": "{{p.online}}",
+          "version": "{{p.version}}",
+          "type": "{{p.client_type}}",
+          "rtt": "{{p.route.rtt}}"
+        },
+        "cache": 30
+      },
+      {
+        "id": "onlineNames",
+        "type": "command",
+        "cmd": "$t=(Get-Content -LiteralPath \"$env:APPDATA\\com.vnt.desktop\\web_access.toml\" -Raw); $tok=[regex]::Match($t,'token\\s*=\\s*\"([^\"]+)\"').Groups[1].Value; $h=@{Authorization=\"Bearer $tok\"}; $ins=Invoke-RestMethod 'http://127.0.0.1:19099/api/instances' -Headers $h; $fn=$ins.data[0].file_name; $ps=Invoke-RestMethod ('http://127.0.0.1:19099/api/peers?file_name='+[uri]::EscapeDataString($fn)) -Headers $h; ($ps.data|Where-Object{$_.online}|ForEach-Object{$_.name+'('+$_.ip+')'}) -join '、'",
+        "parse": "text",
+        "cache": 30
+      }
+    ],
+    "online": {
+      "from": "info.data.status",
+      "equals": "running"
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "配置名",
+        "from": "info.data.current_config_name"
+      },
+      {
+        "label": "虚拟 IP",
+        "from": "info.data.ip"
+      },
+      {
+        "label": "在线设备",
+        "from": "info.data.online_client_num"
+      },
+      {
+        "label": "在线名单",
+        "from": "onlineNames._text"
+      },
+      {
+        "label": "版本",
+        "from": "info.data.version"
+      }
+    ],
+    "table": {
+      "from": "peertab.rows",
+      "show": true,
+      "columns": [
+        {
+          "label": "设备",
+          "path": "name",
+          "show": true
+        },
+        {
+          "label": "IP",
+          "path": "ip",
+          "show": true
+        },
+        {
+          "label": "在线",
+          "path": "online",
+          "format": "bool",
+          "dot": true,
+          "show": true
+        },
+        {
+          "label": "版本",
+          "path": "version",
+          "show": true
+        },
+        {
+          "label": "延迟",
+          "path": "rtt",
+          "unit": "ms",
+          "show": true
+        }
+      ]
+    }
+  },
+  "baseHash": "b7c41ba431113156da42d45c480d7ca3796a4f4057b6a883f12ad98b2f95d066",
+  "id": "vnt",
+  "full": false,
+  "_default": {
+    "enabled": true,
+    "name": "VNT 组网",
+    "steps": [
+      {
+        "id": "token",
+        "type": "file",
+        "path": "%APPDATA%\\com.vnt.desktop\\web_access.toml",
+        "parse": "text",
+        "regex": "token\\s*=\\s*\"([^\"]+)\"",
+        "cache": 86400
+      },
+      {
+        "id": "inst",
+        "type": "http",
+        "url": "http://127.0.0.1:19099/api/instances",
+        "headers": {
+          "Authorization": "Bearer {{token._match}}"
+        },
+        "parse": "json",
+        "cache": 30
+      },
+      {
+        "id": "info",
+        "type": "http",
+        "url": "http://127.0.0.1:19099/api/info?file_name={{inst.data.0.file_name}}",
+        "headers": {
+          "Authorization": "Bearer {{token._match}}"
+        },
+        "parse": "json",
+        "cache": 30
+      }
+    ],
+    "online": {
+      "from": "info.data.status",
+      "equals": "running"
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "配置名",
+        "from": "info.data.current_config_name"
+      },
+      {
+        "label": "虚拟 IP",
+        "from": "info.data.ip"
+      },
+      {
+        "label": "在线设备",
+        "from": "info.data.online_client_num"
+      },
+      {
+        "label": "版本",
+        "from": "info.data.version"
+      }
+    ]
+  },
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

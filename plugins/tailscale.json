@@ -1,0 +1,255 @@
+{
+  "name": "Tailscale",
+  "steps": [
+    {
+      "id": "cli",
+      "type": "command",
+      "cmd": "$d=& 'C:\\Program Files\\Tailscale\\tailscale.exe' status --json 2>$null|ConvertFrom-Json; $mk={param($n,$ips,$on,$os)[pscustomobject]@{name=$n;ip=@($ips|Where-Object{$_ -like '100.*'}|Select-Object -First 1);online=[bool]$on;os=$os}}; $peers=@($d.Self|ForEach-Object{& $mk $_.HostName $_.TailscaleIPs $_.Online $_.OS}) + @($d.Peer.PSObject.Properties|ForEach-Object{& $mk $_.Value.HostName $_.Value.TailscaleIPs $_.Value.Online $_.Value.OS}); [pscustomobject]@{BackendState=$d.BackendState;TailscaleIPs=@($d.TailscaleIPs);User=$d.User;Self=$d.Self;Peers=$peers}|ConvertTo-Json -Depth 8 -Compress",
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "ver",
+      "type": "command",
+      "cmd": "$v=(Get-Item -LiteralPath 'C:\\Program Files\\Tailscale\\tailscaled.exe').VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+      "parse": "text",
+      "cache": 86400
+    },
+    {
+      "id": "peertab",
+      "type": "foreach",
+      "from": "cli.Peers",
+      "as": "p",
+      "step": {
+        "id": "one",
+        "type": "command",
+        "cmd": "echo ok",
+        "cache": 86400
+      },
+      "collect": {
+        "name": "{{p.name}}",
+        "ip": "{{p.ip}}",
+        "online": "{{p.online}}",
+        "os": "{{p.os}}"
+      },
+      "cache": 30
+    },
+    {
+      "id": "onlineNames",
+      "type": "command",
+      "cmd": "$d=& 'C:\\Program Files\\Tailscale\\tailscale.exe' status --json 2>$null|ConvertFrom-Json; (@($d.Self.HostName) + @($d.Peer.PSObject.Properties|Where-Object{$_.Value.Online}|ForEach-Object{$_.Value.HostName})) -join '、'",
+      "parse": "text",
+      "cache": 30
+    }
+  ],
+  "online": {
+    "from": "cli.BackendState",
+    "equals": "Running"
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    },
+    {
+      "label": "VPN IP",
+      "from": "cli.TailscaleIPs.0"
+    },
+    {
+      "label": "账号",
+      "from": "cli.User.{{cli.Self.UserID}}.LoginName",
+      "mask": "email"
+    },
+    {
+      "label": "在线名单",
+      "from": "onlineNames._text"
+    },
+    {
+      "label": "版本",
+      "from": "ver._text"
+    }
+  ],
+  "table": {
+    "from": "peertab.rows",
+    "show": true,
+    "columns": [
+      {
+        "label": "设备",
+        "path": "name",
+        "show": true
+      },
+      {
+        "label": "IP",
+        "path": "ip",
+        "show": true
+      },
+      {
+        "label": "在线",
+        "path": "online",
+        "format": "bool",
+        "dot": true,
+        "show": true
+      },
+      {
+        "label": "系统",
+        "path": "os",
+        "show": true
+      }
+    ]
+  },
+  "_default": {
+    "enabled": true,
+    "name": "Tailscale",
+    "steps": [
+      {
+        "id": "cli",
+        "type": "command",
+        "cmd": "& 'C:\\Program Files\\Tailscale\\tailscale.exe' status --json 2>&1",
+        "parse": "json",
+        "cache": 30
+      },
+      {
+        "id": "ver",
+        "type": "command",
+        "cmd": "$v=(Get-Item -LiteralPath 'C:\\Program Files\\Tailscale\\tailscaled.exe').VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+        "parse": "text",
+        "cache": 86400
+      }
+    ],
+    "online": {
+      "from": "cli.BackendState",
+      "equals": "Running"
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "VPN IP",
+        "from": "cli.TailscaleIPs.0"
+      },
+      {
+        "label": "账号",
+        "from": "cli.User.{{cli.Self.UserID}}.LoginName",
+        "mask": "email"
+      },
+      {
+        "label": "版本",
+        "from": "ver._text"
+      }
+    ]
+  },
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "Tailscale",
+    "steps": [
+      {
+        "id": "cli",
+        "type": "command",
+        "cmd": "$d=& 'C:\\Program Files\\Tailscale\\tailscale.exe' status --json 2>$null|ConvertFrom-Json; $mk={param($n,$ips,$on,$os)[pscustomobject]@{name=$n;ip=@($ips|Where-Object{$_ -like '100.*'}|Select-Object -First 1);online=[bool]$on;os=$os}}; $peers=@($d.Self|ForEach-Object{& $mk $_.HostName $_.TailscaleIPs $_.Online $_.OS}) + @($d.Peer.PSObject.Properties|ForEach-Object{& $mk $_.Value.HostName $_.Value.TailscaleIPs $_.Value.Online $_.Value.OS}); [pscustomobject]@{BackendState=$d.BackendState;TailscaleIPs=@($d.TailscaleIPs);User=$d.User;Self=$d.Self;Peers=$peers}|ConvertTo-Json -Depth 8 -Compress",
+        "parse": "json",
+        "cache": 30
+      },
+      {
+        "id": "ver",
+        "type": "command",
+        "cmd": "$v=(Get-Item -LiteralPath 'C:\\Program Files\\Tailscale\\tailscaled.exe').VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+        "parse": "text",
+        "cache": 86400
+      },
+      {
+        "id": "peertab",
+        "type": "foreach",
+        "from": "cli.Peers",
+        "as": "p",
+        "step": {
+          "id": "one",
+          "type": "command",
+          "cmd": "echo ok",
+          "cache": 86400
+        },
+        "collect": {
+          "name": "{{p.name}}",
+          "ip": "{{p.ip}}",
+          "online": "{{p.online}}",
+          "os": "{{p.os}}"
+        },
+        "cache": 30
+      },
+      {
+        "id": "onlineNames",
+        "type": "command",
+        "cmd": "$d=& 'C:\\Program Files\\Tailscale\\tailscale.exe' status --json 2>$null|ConvertFrom-Json; (@($d.Self.HostName) + @($d.Peer.PSObject.Properties|Where-Object{$_.Value.Online}|ForEach-Object{$_.Value.HostName})) -join '、'",
+        "parse": "text",
+        "cache": 30
+      }
+    ],
+    "online": {
+      "from": "cli.BackendState",
+      "equals": "Running"
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "VPN IP",
+        "from": "cli.TailscaleIPs.0"
+      },
+      {
+        "label": "账号",
+        "from": "cli.User.{{cli.Self.UserID}}.LoginName",
+        "mask": "email"
+      },
+      {
+        "label": "在线名单",
+        "from": "onlineNames._text"
+      },
+      {
+        "label": "版本",
+        "from": "ver._text"
+      }
+    ],
+    "table": {
+      "from": "peertab.rows",
+      "show": true,
+      "columns": [
+        {
+          "label": "设备",
+          "path": "name",
+          "show": true
+        },
+        {
+          "label": "IP",
+          "path": "ip",
+          "show": true
+        },
+        {
+          "label": "在线",
+          "path": "online",
+          "format": "bool",
+          "dot": true,
+          "show": true
+        },
+        {
+          "label": "系统",
+          "path": "os",
+          "show": true
+        }
+      ]
+    }
+  },
+  "baseHash": "583ca14d5eca7d51ad3e1af8ced325bc1c5638b3e671ae1b46437eb81c8e77fb",
+  "id": "tailscale",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

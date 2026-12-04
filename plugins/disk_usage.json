@@ -1,0 +1,222 @@
+{
+  "name": "磁盘空间",
+  "full": true,
+  "steps": [
+    {
+      "id": "disks",
+      "type": "command",
+      "cmd": "$ds=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { [pscustomobject]@{drive=$_.DeviceID;sizeGB=[math]::Round($_.Size/1GB,1);freeGB=[math]::Round($_.FreeSpace/1GB,1);usedPct=[math]::Round((1-$_.FreeSpace/$_.Size)*100,1)} }; $ds|ConvertTo-Json -Compress -Depth 3",
+      "parse": "json",
+      "cache": 30
+    }
+  ],
+  "online": {
+    "from": "disks.rows",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "分区数",
+      "from": "disks.rows",
+      "format": "count"
+    },
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    }
+  ],
+  "table": {
+    "from": "disks.rows",
+    "columns": [
+      {
+        "label": "盘符",
+        "path": "drive",
+        "dot": true
+      },
+      {
+        "label": "已用",
+        "path": "usedPct",
+        "format": "pct",
+        "num": true,
+        "bar": true
+      },
+      {
+        "label": "总量GB",
+        "path": "sizeGB",
+        "num": true
+      },
+      {
+        "label": "剩余GB",
+        "path": "freeGB",
+        "num": true
+      }
+    ],
+    "rowKey": "drive",
+    "rowLabel": "drive"
+  },
+  "_default": {
+    "enabled": true,
+    "name": "磁盘空间",
+    "full": true,
+    "steps": [
+      {
+        "id": "disks",
+        "type": "command",
+        "cmd": "$ds=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { [pscustomobject]@{drive=$_.DeviceID;sizeGB=[math]::Round($_.Size/1GB,1);freeGB=[math]::Round($_.FreeSpace/1GB,1);usedPct=[math]::Round((1-$_.FreeSpace/$_.Size)*100,1)} }; $ds|ConvertTo-Json -Compress -Depth 3",
+        "parse": "json",
+        "cache": 30
+      }
+    ],
+    "online": {
+      "from": "disks.rows",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "分区数",
+        "from": "disks.rows",
+        "format": "count"
+      },
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      }
+    ],
+    "table": {
+      "from": "disks.rows",
+      "columns": [
+        {
+          "label": "盘符",
+          "path": "drive",
+          "dot": true
+        },
+        {
+          "label": "已用",
+          "path": "usedPct",
+          "format": "pct",
+          "num": true,
+          "bar": true
+        },
+        {
+          "label": "总量GB",
+          "path": "sizeGB",
+          "num": true
+        },
+        {
+          "label": "剩余GB",
+          "path": "freeGB",
+          "num": true
+        }
+      ],
+      "rowKey": "drive",
+      "rowLabel": "drive"
+    },
+    "inputs": [
+      {
+        "key": "targets",
+        "label": "显示目标",
+        "type": "multiselect",
+        "default": null,
+        "hint": "目标从当前取数结果自动发现；默认全选，取消勾选只隐藏该行，数据仍会采集。"
+      }
+    ],
+    "targets": {
+      "param": "targets"
+    },
+    "version": "1.1.0"
+  },
+  "version": "1.1.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "磁盘空间",
+    "full": true,
+    "steps": [
+      {
+        "id": "disks",
+        "type": "command",
+        "cmd": "$ds=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { [pscustomobject]@{drive=$_.DeviceID;sizeGB=[math]::Round($_.Size/1GB,1);freeGB=[math]::Round($_.FreeSpace/1GB,1);usedPct=[math]::Round((1-$_.FreeSpace/$_.Size)*100,1)} }; $ds|ConvertTo-Json -Compress -Depth 3",
+        "parse": "json",
+        "cache": 30
+      }
+    ],
+    "online": {
+      "from": "disks.rows",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "分区数",
+        "from": "disks.rows",
+        "format": "count"
+      },
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      }
+    ],
+    "table": {
+      "from": "disks.rows",
+      "columns": [
+        {
+          "label": "盘符",
+          "path": "drive",
+          "dot": true
+        },
+        {
+          "label": "已用",
+          "path": "usedPct",
+          "format": "pct",
+          "num": true,
+          "bar": true
+        },
+        {
+          "label": "总量GB",
+          "path": "sizeGB",
+          "num": true
+        },
+        {
+          "label": "剩余GB",
+          "path": "freeGB",
+          "num": true
+        }
+      ],
+      "rowKey": "drive",
+      "rowLabel": "drive"
+    },
+    "inputs": [
+      {
+        "key": "targets",
+        "label": "显示目标",
+        "type": "multiselect",
+        "default": null,
+        "hint": "目标从当前取数结果自动发现；默认全选，取消勾选只隐藏该行，数据仍会采集。"
+      }
+    ],
+    "targets": {
+      "param": "targets"
+    },
+    "version": "1.1.0"
+  },
+  "baseHash": "3a00e94e9b7b149b8609e2ec375b10009b74305fe8b066fab8ae768f6397e714",
+  "id": "disk_usage",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "inputs": [
+    {
+      "key": "targets",
+      "label": "显示目标",
+      "type": "multiselect",
+      "default": null,
+      "hint": "目标从当前取数结果自动发现；默认全选，取消勾选只隐藏该行，数据仍会采集。"
+    }
+  ],
+  "targets": {
+    "param": "targets"
+  }
+}

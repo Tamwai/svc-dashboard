@@ -1,0 +1,204 @@
+{
+  "name": "网络流量",
+  "steps": [
+    {
+      "id": "net",
+      "type": "command",
+      "cmd": "$c=Get-Counter -Counter '\\Network Interface(*)\\Bytes Received/sec','\\Network Interface(*)\\Bytes Sent/sec' -ErrorAction SilentlyContinue; $s=$c.CounterSamples; $names=@($s | Where-Object {$_.Path -like '*bytes received*'} | Select-Object -ExpandProperty InstanceName -Unique); $rows=@(); foreach($n in $names){ $rx=($s | Where-Object {$_.InstanceName -eq $n -and $_.Path -like '*bytes received*'} | Measure-Object -Property CookedValue -Sum).Sum; $tx=($s | Where-Object {$_.InstanceName -eq $n -and $_.Path -like '*bytes sent*'} | Measure-Object -Property CookedValue -Sum).Sum; $rows += [pscustomobject]@{iface=$n;downKB=[math]::Round($rx/1KB,1);upKB=[math]::Round($tx/1KB,1)} }; ConvertTo-Json -InputObject @($rows) -Compress -Depth 3",
+      "parse": "json",
+      "cache": 5
+    }
+  ],
+  "online": {
+    "from": "net.rows",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "网卡数",
+      "from": "net.rows",
+      "format": "count"
+    },
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    }
+  ],
+  "_default": {
+    "enabled": true,
+    "name": "网络流量",
+    "steps": [
+      {
+        "id": "net",
+        "type": "command",
+        "cmd": "$c=Get-Counter -Counter '\\Network Interface(*)\\Bytes Received/sec','\\Network Interface(*)\\Bytes Sent/sec' -ErrorAction SilentlyContinue; $s=$c.CounterSamples; $names=@($s | Where-Object {$_.Path -like '*bytes received*'} | Select-Object -ExpandProperty InstanceName -Unique); $rows=@(); foreach($n in $names){ $rx=($s | Where-Object {$_.InstanceName -eq $n -and $_.Path -like '*bytes received*'} | Measure-Object -Property CookedValue -Sum).Sum; $tx=($s | Where-Object {$_.InstanceName -eq $n -and $_.Path -like '*bytes sent*'} | Measure-Object -Property CookedValue -Sum).Sum; $rows += [pscustomobject]@{iface=$n;downKB=[math]::Round($rx/1KB,1);upKB=[math]::Round($tx/1KB,1)} }; ConvertTo-Json -InputObject @($rows) -Compress -Depth 3",
+        "parse": "json",
+        "cache": 5
+      }
+    ],
+    "online": {
+      "from": "net.rows",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "网卡数",
+        "from": "net.rows",
+        "format": "count"
+      },
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      }
+    ],
+    "table": {
+      "from": "net.rows",
+      "rowKey": "iface",
+      "rowLabel": "iface",
+      "columns": [
+        {
+          "label": "网卡",
+          "path": "iface",
+          "dot": true
+        },
+        {
+          "label": "下载",
+          "path": "downKB",
+          "format": "num",
+          "num": true
+        },
+        {
+          "label": "上传",
+          "path": "upKB",
+          "format": "num",
+          "num": true
+        }
+      ]
+    },
+    "inputs": [
+      {
+        "key": "targets",
+        "label": "显示网卡",
+        "type": "multiselect",
+        "default": null,
+        "hint": "目标从当前取数结果自动发现；默认全选，取消勾选只隐藏该行，数据仍会采集。"
+      }
+    ],
+    "targets": {
+      "param": "targets"
+    },
+    "version": "1.1.0"
+  },
+  "version": "1.1.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "网络流量",
+    "steps": [
+      {
+        "id": "net",
+        "type": "command",
+        "cmd": "$c=Get-Counter -Counter '\\Network Interface(*)\\Bytes Received/sec','\\Network Interface(*)\\Bytes Sent/sec' -ErrorAction SilentlyContinue; $s=$c.CounterSamples; $names=@($s | Where-Object {$_.Path -like '*bytes received*'} | Select-Object -ExpandProperty InstanceName -Unique); $rows=@(); foreach($n in $names){ $rx=($s | Where-Object {$_.InstanceName -eq $n -and $_.Path -like '*bytes received*'} | Measure-Object -Property CookedValue -Sum).Sum; $tx=($s | Where-Object {$_.InstanceName -eq $n -and $_.Path -like '*bytes sent*'} | Measure-Object -Property CookedValue -Sum).Sum; $rows += [pscustomobject]@{iface=$n;downKB=[math]::Round($rx/1KB,1);upKB=[math]::Round($tx/1KB,1)} }; ConvertTo-Json -InputObject @($rows) -Compress -Depth 3",
+        "parse": "json",
+        "cache": 5
+      }
+    ],
+    "online": {
+      "from": "net.rows",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "网卡数",
+        "from": "net.rows",
+        "format": "count"
+      },
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      }
+    ],
+    "table": {
+      "from": "net.rows",
+      "rowKey": "iface",
+      "rowLabel": "iface",
+      "columns": [
+        {
+          "label": "网卡",
+          "path": "iface",
+          "dot": true
+        },
+        {
+          "label": "下载",
+          "path": "downKB",
+          "format": "num",
+          "num": true
+        },
+        {
+          "label": "上传",
+          "path": "upKB",
+          "format": "num",
+          "num": true
+        }
+      ]
+    },
+    "inputs": [
+      {
+        "key": "targets",
+        "label": "显示网卡",
+        "type": "multiselect",
+        "default": null,
+        "hint": "目标从当前取数结果自动发现；默认全选，取消勾选只隐藏该行，数据仍会采集。"
+      }
+    ],
+    "targets": {
+      "param": "targets"
+    },
+    "version": "1.1.0"
+  },
+  "baseHash": "e7052338a0989aa35df241f33fb8fd3647a228c3210b38f3f113478581e66004",
+  "id": "network_speed",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "table": {
+    "from": "net.rows",
+    "rowKey": "iface",
+    "rowLabel": "iface",
+    "columns": [
+      {
+        "label": "网卡",
+        "path": "iface",
+        "dot": true
+      },
+      {
+        "label": "下载",
+        "path": "downKB",
+        "format": "num",
+        "num": true
+      },
+      {
+        "label": "上传",
+        "path": "upKB",
+        "format": "num",
+        "num": true
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "key": "targets",
+      "label": "显示网卡",
+      "type": "multiselect",
+      "default": null,
+      "hint": "目标从当前取数结果自动发现；默认全选，取消勾选只隐藏该行，数据仍会采集。"
+    }
+  ],
+  "targets": {
+    "param": "targets"
+  }
+}

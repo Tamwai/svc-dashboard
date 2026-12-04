@@ -1,0 +1,160 @@
+{
+  "name": "ShellClash (mihomo)",
+  "steps": [
+    {
+      "id": "ver",
+      "type": "http",
+      "url": "http://192.168.1.1:9999/version",
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "cfg",
+      "type": "http",
+      "url": "http://192.168.1.1:9999/configs",
+      "parse": "json",
+      "cache": 10
+    },
+    {
+      "id": "conn",
+      "type": "http",
+      "url": "http://192.168.1.1:9999/connections",
+      "parse": "json",
+      "cache": 5
+    }
+  ],
+  "online": {
+    "from": "ver._status",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    },
+    {
+      "label": "版本",
+      "from": "ver.version"
+    },
+    {
+      "label": "模式",
+      "from": "cfg.mode"
+    },
+    {
+      "label": "连接",
+      "from": "conn.connections",
+      "format": "count"
+    }
+  ],
+  "_default": {
+    "enabled": true,
+    "name": "ShellClash (mihomo)",
+    "steps": [
+      {
+        "id": "ver",
+        "type": "http",
+        "url": "http://192.168.1.1:9999/version",
+        "parse": "json",
+        "cache": 30
+      },
+      {
+        "id": "cfg",
+        "type": "http",
+        "url": "http://192.168.1.1:9999/configs",
+        "parse": "json",
+        "cache": 10
+      },
+      {
+        "id": "conn",
+        "type": "http",
+        "url": "http://192.168.1.1:9999/connections",
+        "parse": "json",
+        "cache": 5
+      }
+    ],
+    "online": {
+      "from": "ver._status",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "版本",
+        "from": "ver.version"
+      },
+      {
+        "label": "模式",
+        "from": "cfg.mode"
+      },
+      {
+        "label": "连接",
+        "from": "conn.connections",
+        "format": "count"
+      }
+    ]
+  },
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "ShellClash (mihomo)",
+    "steps": [
+      {
+        "id": "ver",
+        "type": "http",
+        "url": "http://192.168.1.1:9999/version",
+        "parse": "json",
+        "cache": 30
+      },
+      {
+        "id": "cfg",
+        "type": "http",
+        "url": "http://192.168.1.1:9999/configs",
+        "parse": "json",
+        "cache": 10
+      },
+      {
+        "id": "conn",
+        "type": "http",
+        "url": "http://192.168.1.1:9999/connections",
+        "parse": "json",
+        "cache": 5
+      }
+    ],
+    "online": {
+      "from": "ver._status",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "版本",
+        "from": "ver.version"
+      },
+      {
+        "label": "模式",
+        "from": "cfg.mode"
+      },
+      {
+        "label": "连接",
+        "from": "conn.connections",
+        "format": "count"
+      }
+    ]
+  },
+  "baseHash": "a3ef43b97f73347aba09a5bd6b8d6c5fe06ecb5db8ec04b52f7131b66edbc52f",
+  "id": "shellclash",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

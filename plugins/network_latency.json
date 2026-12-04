@@ -1,0 +1,299 @@
+{
+  "name": "延迟",
+  "layout": "tiles",
+  "inputs": [
+    {
+      "key": "targets",
+      "label": "测速目标",
+      "type": "json",
+      "hint": "JSON 数组（最多 4 项），每项包含 label、host，可选 port（默认 443）。例如 {\"label\":\"Baidu\",\"host\":\"www.baidu.com\"}。",
+      "default": [
+        {
+          "label": "Baidu",
+          "host": "www.baidu.com"
+        },
+        {
+          "label": "Cloudflare",
+          "host": "www.cloudflare.com"
+        },
+        {
+          "label": "Google",
+          "host": "www.google.com"
+        },
+        {
+          "label": "Huawei",
+          "host": "www.huawei.com"
+        }
+      ]
+    },
+    {
+      "key": "proxy",
+      "label": "代理地址",
+      "type": "text",
+      "default": "",
+      "placeholder": "host:port，如 127.0.0.1:7890；留空则隐藏代理延迟"
+    }
+  ],
+  "steps": [
+    {
+      "id": "t",
+      "type": "foreach",
+      "from": "vars.targets",
+      "as": "item",
+      "step": {
+        "type": "command",
+        "id": "row",
+        "cmd": "function T($h,$p){$sw=[Diagnostics.Stopwatch]::StartNew();$c=$null;try{$c=New-Object Net.Sockets.TcpClient;$iar=$c.BeginConnect($h,$p,$null,$null);if(-not $iar.AsyncWaitHandle.WaitOne(3000)){throw 'timeout'};$c.EndConnect($iar);$sw.Stop();return [int]$sw.ElapsedMilliseconds}catch{return -1}finally{if($c){$c.Close()}}}; [pscustomobject]@{ms=(T '{{item.host}}' {{item.port ?? 443}})}|ConvertTo-Json -Compress",
+        "parse": "json"
+      },
+      "collect": {
+        "label": "{{item.label ?? item.host}}",
+        "host": "{{item.host}}",
+        "ms": "{{row.ms}}"
+      },
+      "cache": 15
+    },
+    {
+      "id": "px",
+      "type": "command",
+      "cmd": "$p='{{vars.proxy}}'; if(-not $p){'{}'} else { try { $p=$p -replace '^https?://',''; $a=$p.Split(':'); $h=$a[0]; $pt=[int]$a[1]; function T($h,$p){$sw=[Diagnostics.Stopwatch]::StartNew();$c=$null;try{$c=New-Object Net.Sockets.TcpClient;$iar=$c.BeginConnect($h,$p,$null,$null);if(-not $iar.AsyncWaitHandle.WaitOne(3000)){throw 'timeout'};$c.EndConnect($iar);$sw.Stop();return [int]$sw.ElapsedMilliseconds}catch{return -1}finally{if($c){$c.Close()}}}; $m=T $h $pt; if($m -lt 0){'{}'}else{[pscustomobject]@{ms=$m}|ConvertTo-Json -Compress} } catch { '{}' } }",
+      "parse": "json",
+      "cache": 15
+    }
+  ],
+  "online": {
+    "from": "t.rows.0.ms",
+    "notEquals": "-1"
+  },
+  "fields": [
+    {
+      "label": "{{t.rows.0.label ?? 'Baidu'}}",
+      "from": "t.rows.0.ms",
+      "unit": "ms",
+      "threshold": {
+        "warn": 150,
+        "bad": 400
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "{{t.rows.1.label ?? 'Cloudflare'}}",
+      "from": "t.rows.1.ms",
+      "unit": "ms",
+      "threshold": {
+        "warn": 150,
+        "bad": 400
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "{{t.rows.2.label ?? 'Google'}}",
+      "from": "t.rows.2.ms",
+      "unit": "ms",
+      "threshold": {
+        "warn": 150,
+        "bad": 400
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "{{t.rows.3.label ?? 'Huawei'}}",
+      "from": "t.rows.3.ms",
+      "unit": "ms",
+      "threshold": {
+        "warn": 150,
+        "bad": 400
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "代理",
+      "from": "px.ms",
+      "unit": "ms",
+      "threshold": {
+        "warn": 100,
+        "bad": 300
+      },
+      "format": "text",
+      "show": true
+    }
+  ],
+  "version": "1.0.0",
+  "id": "network_latency",
+  "_default": {
+    "enabled": true,
+    "name": "延迟",
+    "layout": "tiles",
+    "inputs": [
+      {
+        "key": "targets",
+        "label": "测速目标",
+        "type": "json",
+        "hint": "JSON 数组（最多 4 项），每项包含 label、host，可选 port（默认 443）。例如 {\"label\":\"Baidu\",\"host\":\"www.baidu.com\"}。",
+        "default": [
+          {
+            "label": "Baidu",
+            "host": "www.baidu.com"
+          },
+          {
+            "label": "Cloudflare",
+            "host": "www.cloudflare.com"
+          },
+          {
+            "label": "Google",
+            "host": "www.google.com"
+          },
+          {
+            "label": "Huawei",
+            "host": "www.huawei.com"
+          }
+        ]
+      },
+      {
+        "key": "proxy",
+        "label": "代理地址",
+        "type": "text",
+        "default": "",
+        "placeholder": "host:port，如 127.0.0.1:7890；留空则隐藏代理延迟"
+      }
+    ],
+    "vars": {
+      "targets": [
+        {
+          "label": "Baidu",
+          "host": "www.baidu.com"
+        },
+        {
+          "label": "Cloudflare",
+          "host": "www.cloudflare.com"
+        },
+        {
+          "label": "Google",
+          "host": "www.google.com"
+        },
+        {
+          "label": "Huawei",
+          "host": "www.huawei.com"
+        }
+      ],
+      "proxy": ""
+    },
+    "steps": [
+      {
+        "id": "t",
+        "type": "foreach",
+        "from": "vars.targets",
+        "as": "item",
+        "step": {
+          "type": "command",
+          "id": "row",
+          "cmd": "function T($h,$p){$sw=[Diagnostics.Stopwatch]::StartNew();$c=$null;try{$c=New-Object Net.Sockets.TcpClient;$iar=$c.BeginConnect($h,$p,$null,$null);if(-not $iar.AsyncWaitHandle.WaitOne(3000)){throw 'timeout'};$c.EndConnect($iar);$sw.Stop();return [int]$sw.ElapsedMilliseconds}catch{return -1}finally{if($c){$c.Close()}}}; [pscustomobject]@{ms=(T '{{item.host}}' {{item.port ?? 443}})}|ConvertTo-Json -Compress",
+          "parse": "json"
+        },
+        "collect": {
+          "label": "{{item.label ?? item.host}}",
+          "host": "{{item.host}}",
+          "ms": "{{row.ms}}"
+        },
+        "cache": 15
+      },
+      {
+        "id": "px",
+        "type": "command",
+        "cmd": "$p='{{vars.proxy}}'; if(-not $p){'{}'} else { try { $p=$p -replace '^https?://',''; $a=$p.Split(':'); $h=$a[0]; $pt=[int]$a[1]; function T($h,$p){$sw=[Diagnostics.Stopwatch]::StartNew();$c=$null;try{$c=New-Object Net.Sockets.TcpClient;$iar=$c.BeginConnect($h,$p,$null,$null);if(-not $iar.AsyncWaitHandle.WaitOne(3000)){throw 'timeout'};$c.EndConnect($iar);$sw.Stop();return [int]$sw.ElapsedMilliseconds}catch{return -1}finally{if($c){$c.Close()}}}; $m=T $h $pt; if($m -lt 0){'{}'}else{[pscustomobject]@{ms=$m}|ConvertTo-Json -Compress} } catch { '{}' } }",
+        "parse": "json",
+        "cache": 15
+      }
+    ],
+    "online": {
+      "from": "t.rows.0.ms",
+      "notEquals": "-1"
+    },
+    "fields": [
+      {
+        "label": "{{t.rows.0.label ?? 'Baidu'}}",
+        "from": "t.rows.0.ms",
+        "unit": "ms",
+        "threshold": {
+          "warn": 150,
+          "bad": 400
+        },
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "{{t.rows.1.label ?? 'Cloudflare'}}",
+        "from": "t.rows.1.ms",
+        "unit": "ms",
+        "threshold": {
+          "warn": 150,
+          "bad": 400
+        },
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "{{t.rows.2.label ?? 'Google'}}",
+        "from": "t.rows.2.ms",
+        "unit": "ms",
+        "threshold": {
+          "warn": 150,
+          "bad": 400
+        },
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "{{t.rows.3.label ?? 'Huawei'}}",
+        "from": "t.rows.3.ms",
+        "unit": "ms",
+        "threshold": {
+          "warn": 150,
+          "bad": 400
+        },
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "代理",
+        "from": "px.ms",
+        "unit": "ms",
+        "threshold": {
+          "warn": 100,
+          "bad": 300
+        },
+        "format": "text",
+        "show": true
+      }
+    ]
+  },
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "targets": [
+      {
+        "label": "Baidu",
+        "host": "www.baidu.com"
+      },
+      {
+        "label": "Cloudflare",
+        "host": "www.cloudflare.com"
+      },
+      {
+        "label": "Google",
+        "host": "www.google.com"
+      },
+      {
+        "label": "Huawei",
+        "host": "www.huawei.com"
+      }
+    ],
+    "proxy": ""
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "name": "系统信息",
+  "steps": [
+    {
+      "id": "os",
+      "type": "command",
+      "cmd": "$o=Get-CimInstance Win32_OperatingSystem; $cs=Get-CimInstance Win32_ComputerSystem; $up=(Get-Date)-$o.LastBootUpTime; [pscustomobject]@{os=$o.Caption;ver=$o.Version;arch=$o.OSArchitecture;cpu=$cs.NumberOfLogicalProcessors;procs=(Get-Process).Count;upSec=[math]::Round($up.TotalSeconds)}|ConvertTo-Json -Compress",
+      "parse": "json",
+      "cache": 30
+    }
+  ],
+  "online": {
+    "from": "os.ver",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "系统",
+      "from": "os.os"
+    },
+    {
+      "label": "版本",
+      "from": "os.ver"
+    },
+    {
+      "label": "架构",
+      "from": "os.arch"
+    },
+    {
+      "label": "逻辑 CPU",
+      "from": "os.cpu"
+    },
+    {
+      "label": "进程数",
+      "from": "os.procs"
+    },
+    {
+      "label": "运行时长",
+      "from": "os.upSec",
+      "format": "uptime"
+    }
+  ],
+  "_default": {
+    "enabled": true,
+    "name": "系统信息",
+    "steps": [
+      {
+        "id": "os",
+        "type": "command",
+        "cmd": "$o=Get-CimInstance Win32_OperatingSystem; $cs=Get-CimInstance Win32_ComputerSystem; $up=(Get-Date)-$o.LastBootUpTime; [pscustomobject]@{os=$o.Caption;ver=$o.Version;arch=$o.OSArchitecture;cpu=$cs.NumberOfLogicalProcessors;procs=(Get-Process).Count;upSec=[math]::Round($up.TotalSeconds)}|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 30
+      }
+    ],
+    "online": {
+      "from": "os.ver",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "系统",
+        "from": "os.os"
+      },
+      {
+        "label": "版本",
+        "from": "os.ver"
+      },
+      {
+        "label": "架构",
+        "from": "os.arch"
+      },
+      {
+        "label": "逻辑 CPU",
+        "from": "os.cpu"
+      },
+      {
+        "label": "进程数",
+        "from": "os.procs"
+      },
+      {
+        "label": "运行时长",
+        "from": "os.upSec",
+        "format": "uptime"
+      }
+    ]
+  },
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "系统信息",
+    "steps": [
+      {
+        "id": "os",
+        "type": "command",
+        "cmd": "$o=Get-CimInstance Win32_OperatingSystem; $cs=Get-CimInstance Win32_ComputerSystem; $up=(Get-Date)-$o.LastBootUpTime; [pscustomobject]@{os=$o.Caption;ver=$o.Version;arch=$o.OSArchitecture;cpu=$cs.NumberOfLogicalProcessors;procs=(Get-Process).Count;upSec=[math]::Round($up.TotalSeconds)}|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 30
+      }
+    ],
+    "online": {
+      "from": "os.ver",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "系统",
+        "from": "os.os"
+      },
+      {
+        "label": "版本",
+        "from": "os.ver"
+      },
+      {
+        "label": "架构",
+        "from": "os.arch"
+      },
+      {
+        "label": "逻辑 CPU",
+        "from": "os.cpu"
+      },
+      {
+        "label": "进程数",
+        "from": "os.procs"
+      },
+      {
+        "label": "运行时长",
+        "from": "os.upSec",
+        "format": "uptime"
+      }
+    ]
+  },
+  "baseHash": "5b8e3037dc630e0798b95b472ef1043cbe3e21fab3ce02fc520cab6c5c8949fd",
+  "id": "os_info",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

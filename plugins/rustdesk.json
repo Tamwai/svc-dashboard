@@ -1,0 +1,127 @@
+{
+  "name": "RustDesk",
+  "steps": [
+    {
+      "id": "id",
+      "type": "command",
+      "cmd": "& 'C:\\Program Files\\RustDesk\\RustDesk.exe' --get-id 2>&1",
+      "parse": "text",
+      "regex": "\\b(\\d{6,15})\\b",
+      "cache": 30
+    },
+    {
+      "id": "ver",
+      "type": "command",
+      "cmd": "$v=(Get-Item -LiteralPath 'C:\\Program Files\\RustDesk\\RustDesk.exe').VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+      "parse": "text",
+      "cache": 86400
+    }
+  ],
+  "online": {
+    "from": "id._match",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    },
+    {
+      "label": "设备 ID",
+      "from": "id._match"
+    },
+    {
+      "label": "版本",
+      "from": "ver._text"
+    }
+  ],
+  "_default": {
+    "enabled": true,
+    "name": "RustDesk",
+    "steps": [
+      {
+        "id": "id",
+        "type": "command",
+        "cmd": "& 'C:\\Program Files\\RustDesk\\RustDesk.exe' --get-id 2>&1",
+        "parse": "text",
+        "regex": "\\b(\\d{6,15})\\b",
+        "cache": 30
+      },
+      {
+        "id": "ver",
+        "type": "command",
+        "cmd": "$v=(Get-Item -LiteralPath 'C:\\Program Files\\RustDesk\\RustDesk.exe').VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+        "parse": "text",
+        "cache": 86400
+      }
+    ],
+    "online": {
+      "from": "id._match",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "设备 ID",
+        "from": "id._match"
+      },
+      {
+        "label": "版本",
+        "from": "ver._text"
+      }
+    ]
+  },
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "RustDesk",
+    "steps": [
+      {
+        "id": "id",
+        "type": "command",
+        "cmd": "& 'C:\\Program Files\\RustDesk\\RustDesk.exe' --get-id 2>&1",
+        "parse": "text",
+        "regex": "\\b(\\d{6,15})\\b",
+        "cache": 30
+      },
+      {
+        "id": "ver",
+        "type": "command",
+        "cmd": "$v=(Get-Item -LiteralPath 'C:\\Program Files\\RustDesk\\RustDesk.exe').VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+        "parse": "text",
+        "cache": 86400
+      }
+    ],
+    "online": {
+      "from": "id._match",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "状态",
+        "from": "@online",
+        "format": "online"
+      },
+      {
+        "label": "设备 ID",
+        "from": "id._match"
+      },
+      {
+        "label": "版本",
+        "from": "ver._text"
+      }
+    ]
+  },
+  "baseHash": "19b00f5fcf76a867264bfe0103791948b19a922c24a9d682b9fbb195a5ce4ef9",
+  "id": "rustdesk",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

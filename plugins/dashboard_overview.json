@@ -1,0 +1,254 @@
+{
+  "name": "看板总览",
+  "layout": "tiles",
+  "inputs": [
+    {
+      "key": "city",
+      "label": "城市",
+      "type": "text",
+      "default": "北京",
+      "placeholder": "如 北京 / Beijing"
+    },
+    {
+      "key": "lat",
+      "label": "纬度",
+      "type": "number",
+      "default": 39.9,
+      "step": 0.0001
+    },
+    {
+      "key": "lon",
+      "label": "经度",
+      "type": "number",
+      "default": 116.41,
+      "step": 0.0001
+    }
+  ],
+  "steps": [
+    {
+      "id": "s",
+      "type": "command",
+      "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $o=Get-CimInstance Win32_OperatingSystem; $ip=(Get-NetIPAddress -AddressFamily IPv4|Where-Object {$_.IPAddress -ne '127.0.0.1' -and $_.PrefixOrigin -ne 'WellKnown'}|Select-Object -First 1 -ExpandProperty IPAddress); $up=(Get-Date)-$o.LastBootUpTime; $uh=[int][math]::Floor($up.TotalHours); $um=$up.Minutes; [pscustomobject]@{host=$env:COMPUTERNAME;clock=(Get-Date).ToString('ddd HH:mm:ss');uptime=('{0}时 {1}分' -f $uh,$um);lan=$ip}|ConvertTo-Json -Compress",
+      "parse": "json",
+      "cache": 5
+    },
+    {
+      "id": "pub",
+      "type": "http",
+      "url": [
+        "https://api.ipify.org?format=json",
+        "https://ipinfo.io/json"
+      ],
+      "parse": "json",
+      "cache": 600
+    },
+    {
+      "id": "w",
+      "type": "command",
+      "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $r=Invoke-RestMethod 'https://api.open-meteo.com/v1/forecast?latitude={{vars.lat}}&longitude={{vars.lon}}&current=temperature_2m,weather_code&timezone=Asia/Shanghai' -TimeoutSec 8; $codes=@{0='晴';1='晴间多云';2='多云';3='阴';45='雾';48='雾凇';51='毛毛雨';53='小雨';55='中雨';61='小雨';63='中雨';65='大雨';71='小雪';73='中雪';75='大雪';80='阵雨';81='阵雨';82='暴雨';95='雷阵雨';96='雷暴'}; $c=$r.current; [pscustomobject]@{text=($codes[[int]$c.weather_code]+' '+$c.temperature_2m+'°C')}|ConvertTo-Json -Compress",
+      "parse": "json",
+      "cache": 600
+    }
+  ],
+  "online": {
+    "from": "s.host",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "主机名",
+      "from": "s.host",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "时间",
+      "from": "s.clock",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "已开机",
+      "from": "s.uptime",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "内网 IP",
+      "from": "s.lan",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "公网 IP",
+      "from": "pub.ip",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "北京天气",
+      "from": "w.text",
+      "format": "text",
+      "show": true
+    }
+  ],
+  "full": false,
+  "version": "1.0.0",
+  "source": "",
+  "_base": {
+    "enabled": true,
+    "name": "看板总览",
+    "layout": "tiles",
+    "vars": {
+      "city": "北京",
+      "lat": "39.90",
+      "lon": "116.41"
+    },
+    "steps": [
+      {
+        "id": "s",
+        "type": "command",
+        "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $o=Get-CimInstance Win32_OperatingSystem; $ip=(Get-NetIPAddress -AddressFamily IPv4|Where-Object {$_.IPAddress -ne '127.0.0.1' -and $_.PrefixOrigin -ne 'WellKnown'}|Select-Object -First 1 -ExpandProperty IPAddress); $up=(Get-Date)-$o.LastBootUpTime; $uh=[int][math]::Floor($up.TotalHours); $um=$up.Minutes; [pscustomobject]@{host=$env:COMPUTERNAME;clock=(Get-Date).ToString('ddd HH:mm:ss');uptime=('{0}时 {1}分' -f $uh,$um);lan=$ip}|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 5
+      },
+      {
+        "id": "pub",
+        "type": "http",
+        "url": [
+          "https://api.ipify.org?format=json",
+          "https://ipinfo.io/json"
+        ],
+        "parse": "json",
+        "cache": 600
+      },
+      {
+        "id": "w",
+        "type": "command",
+        "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $r=Invoke-RestMethod 'https://api.open-meteo.com/v1/forecast?latitude={{vars.lat}}&longitude={{vars.lon}}&current=temperature_2m,weather_code&timezone=Asia/Shanghai' -TimeoutSec 8; $codes=@{0='晴';1='晴间多云';2='多云';3='阴';45='雾';48='雾凇';51='毛毛雨';53='小雨';55='中雨';61='小雨';63='中雨';65='大雨';71='小雪';73='中雪';75='大雪';80='阵雨';81='阵雨';82='暴雨';95='雷阵雨';96='雷暴'}; $c=$r.current; [pscustomobject]@{text=($codes[[int]$c.weather_code]+' '+$c.temperature_2m+'°C')}|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 600
+      }
+    ],
+    "online": {
+      "from": "s.host",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "主机名",
+        "from": "s.host",
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "时间",
+        "from": "s.clock",
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "已开机",
+        "from": "s.uptime",
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "内网 IP",
+        "from": "s.lan",
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "公网 IP",
+        "from": "pub.ip",
+        "format": "text",
+        "show": true
+      },
+      {
+        "label": "北京天气",
+        "from": "w.text",
+        "format": "text",
+        "show": false
+      }
+    ],
+    "full": false
+  },
+  "baseHash": "fb77cf44f0d79c8916b9a3b6cb77e409b45a03d4cf3248b87c076cac6ef9513e",
+  "id": "dashboard_overview",
+  "_default": {
+    "enabled": true,
+    "name": "看板总览",
+    "layout": "tiles",
+    "vars": {
+      "city": "北京",
+      "lat": "39.90",
+      "lon": "116.41"
+    },
+    "steps": [
+      {
+        "id": "s",
+        "type": "command",
+        "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $o=Get-CimInstance Win32_OperatingSystem; $ip=(Get-NetIPAddress -AddressFamily IPv4|Where-Object {$_.IPAddress -ne '127.0.0.1' -and $_.PrefixOrigin -ne 'WellKnown'}|Select-Object -First 1 -ExpandProperty IPAddress); $up=(Get-Date)-$o.LastBootUpTime; $uh=[int][math]::Floor($up.TotalHours); $um=$up.Minutes; [pscustomobject]@{host=$env:COMPUTERNAME;clock=(Get-Date).ToString('ddd HH:mm:ss');uptime=('{0}时 {1}分' -f $uh,$um);lan=$ip}|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 5
+      },
+      {
+        "id": "pub",
+        "type": "http",
+        "url": [
+          "https://api.ipify.org?format=json",
+          "https://ipinfo.io/json"
+        ],
+        "parse": "json",
+        "cache": 600
+      },
+      {
+        "id": "w",
+        "type": "command",
+        "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $r=Invoke-RestMethod 'https://api.open-meteo.com/v1/forecast?latitude={{vars.lat}}&longitude={{vars.lon}}&current=temperature_2m,weather_code&timezone=Asia/Shanghai' -TimeoutSec 8; $codes=@{0='晴';1='晴间多云';2='多云';3='阴';45='雾';48='雾凇';51='毛毛雨';53='小雨';55='中雨';61='小雨';63='中雨';65='大雨';71='小雪';73='中雪';75='大雪';80='阵雨';81='阵雨';82='暴雨';95='雷阵雨';96='雷暴'}; $c=$r.current; [pscustomobject]@{text=($codes[[int]$c.weather_code]+' '+$c.temperature_2m+'°C')}|ConvertTo-Json -Compress",
+        "parse": "json",
+        "cache": 600
+      }
+    ],
+    "online": {
+      "from": "s.host",
+      "notEmpty": true
+    },
+    "fields": [
+      {
+        "label": "主机名",
+        "from": "s.host"
+      },
+      {
+        "label": "时间",
+        "from": "s.clock"
+      },
+      {
+        "label": "已开机",
+        "from": "s.uptime"
+      },
+      {
+        "label": "内网 IP",
+        "from": "s.lan"
+      },
+      {
+        "label": "公网 IP",
+        "from": "pub.ip"
+      },
+      {
+        "label": "北京天气",
+        "from": "w.text"
+      }
+    ]
+  },
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "city": "北京",
+    "lat": "39.90",
+    "lon": "116.41"
+  }
+}
