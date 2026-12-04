@@ -4,7 +4,7 @@
     {
       "id": "token",
       "type": "file",
-      "path": "%APPDATA%\\com.vnt.desktop\\web_access.toml",
+      "path": "C:\\Users\\Tamwai\\AppData\\Roaming\\com.vnt.desktop\\web_access.toml",
       "parse": "text",
       "regex": "token\\s*=\\s*\"([^\"]+)\"",
       "cache": 86400
@@ -63,7 +63,7 @@
     {
       "id": "onlineNames",
       "type": "command",
-      "cmd": "$t=(Get-Content -LiteralPath \"$env:APPDATA\\com.vnt.desktop\\web_access.toml\" -Raw); $tok=[regex]::Match($t,'token\\s*=\\s*\"([^\"]+)\"').Groups[1].Value; $h=@{Authorization=\"Bearer $tok\"}; $ins=Invoke-RestMethod 'http://127.0.0.1:19099/api/instances' -Headers $h; $fn=$ins.data[0].file_name; $ps=Invoke-RestMethod ('http://127.0.0.1:19099/api/peers?file_name='+[uri]::EscapeDataString($fn)) -Headers $h; ($ps.data|Where-Object{$_.online}|ForEach-Object{$_.name+'('+$_.ip+')'}) -join '、'",
+      "cmd": "$t=(Get-Content -LiteralPath 'C:\\Users\\Tamwai\\AppData\\Roaming\\com.vnt.desktop\\web_access.toml' -Raw); $tok=[regex]::Match($t,'token\\s*=\\s*\"([^\"]+)\"').Groups[1].Value; $h=@{Authorization=\"Bearer $tok\"}; $ins=Invoke-RestMethod 'http://127.0.0.1:19099/api/instances' -Headers $h; $fn=$ins.data[0].file_name; $ps=Invoke-RestMethod ('http://127.0.0.1:19099/api/peers?file_name='+[uri]::EscapeDataString($fn)) -Headers $h; ($ps.data|Where-Object{$_.online}|ForEach-Object{$_.name+'('+$_.ip+')'}) -join '、'",
       "parse": "text",
       "cache": 30
     }
@@ -156,7 +156,7 @@
       {
         "id": "token",
         "type": "file",
-        "path": "%APPDATA%\\com.vnt.desktop\\web_access.toml",
+        "path": "C:\\Users\\Tamwai\\AppData\\Roaming\\com.vnt.desktop\\web_access.toml",
         "parse": "text",
         "regex": "token\\s*=\\s*\"([^\"]+)\"",
         "cache": 86400
@@ -215,7 +215,7 @@
       {
         "id": "onlineNames",
         "type": "command",
-        "cmd": "$t=(Get-Content -LiteralPath \"$env:APPDATA\\com.vnt.desktop\\web_access.toml\" -Raw); $tok=[regex]::Match($t,'token\\s*=\\s*\"([^\"]+)\"').Groups[1].Value; $h=@{Authorization=\"Bearer $tok\"}; $ins=Invoke-RestMethod 'http://127.0.0.1:19099/api/instances' -Headers $h; $fn=$ins.data[0].file_name; $ps=Invoke-RestMethod ('http://127.0.0.1:19099/api/peers?file_name='+[uri]::EscapeDataString($fn)) -Headers $h; ($ps.data|Where-Object{$_.online}|ForEach-Object{$_.name+'('+$_.ip+')'}) -join '、'",
+        "cmd": "$t=(Get-Content -LiteralPath 'C:\\Users\\Tamwai\\AppData\\Roaming\\com.vnt.desktop\\web_access.toml' -Raw); $tok=[regex]::Match($t,'token\\s*=\\s*\"([^\"]+)\"').Groups[1].Value; $h=@{Authorization=\"Bearer $tok\"}; $ins=Invoke-RestMethod 'http://127.0.0.1:19099/api/instances' -Headers $h; $fn=$ins.data[0].file_name; $ps=Invoke-RestMethod ('http://127.0.0.1:19099/api/peers?file_name='+[uri]::EscapeDataString($fn)) -Headers $h; ($ps.data|Where-Object{$_.online}|ForEach-Object{$_.name+'('+$_.ip+')'}) -join '、'",
         "parse": "text",
         "cache": 30
       }
@@ -296,7 +296,7 @@
       {
         "id": "token",
         "type": "file",
-        "path": "%APPDATA%\\com.vnt.desktop\\web_access.toml",
+        "path": "C:\\Users\\Tamwai\\AppData\\Roaming\\com.vnt.desktop\\web_access.toml",
         "parse": "text",
         "regex": "token\\s*=\\s*\"([^\"]+)\"",
         "cache": 86400

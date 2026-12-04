@@ -1,6 +1,6 @@
 {
   "name": "svc-dashboard local registry",
-  "generatedAt": "2026-12-05 06:32:52",
+  "generatedAt": "2026-12-05 06:36:53",
   "plugins": [
     {
       "id": "cpu_panel",
@@ -20,7 +20,7 @@
       "description": "",
       "category": "",
       "sha256": "ab19f42b1cc5e13d8cb85eab2df1a0c7f32f119d15dcd1ec4b31061b56bf39ee",
-      "url": "plugins/crossdesk.json"
+      "url": "plugins/crossdesk/plugin.json"
     },
     {
       "id": "dashboard_overview",
@@ -40,7 +40,7 @@
       "description": "",
       "category": "",
       "sha256": "890fb204c295b9290b294f8e6789fe48f2e8c16aedb4de97e8073cd8787b6ba1",
-      "url": "plugins/disk_usage.json"
+      "url": "plugins/disk_usage/plugin.json"
     },
     {
       "id": "github_metrics",
@@ -50,7 +50,7 @@
       "description": "",
       "category": "",
       "sha256": "bac7dcdf4a71da245d29bbcc2c5211d0ed67005235672431d89ac6a4f1633b65",
-      "url": "plugins/github_metrics.json"
+      "url": "plugins/github_metrics/plugin.json"
     },
     {
       "id": "host_panel",
@@ -69,8 +69,8 @@
       "version": "1.0.1",
       "description": "HTTP 取数示例模板：复制后修改 URL 与字段即可使用；示例 URL 为 127.0.0.1 占位地址，不会访问真实服务。",
       "category": "",
-      "sha256": "d0e048928be053bc2f87c424908dbe04e5aea0580ea2b23ee0e67a092aae3f69",
-      "url": "plugins/http_example.json"
+      "sha256": "4ab99a0eb40ff40636293b287f8ff5925a26c03d4520354e3ceaa9b015d411a8",
+      "url": "plugins/http_example/plugin.json"
     },
     {
       "id": "json_api",
@@ -100,7 +100,7 @@
       "description": "",
       "category": "",
       "sha256": "a5b6f56d2e8079adc89b1103a9ce42a4570bc70bd77e1db3778510da5aae0700",
-      "url": "plugins/network_speed.json"
+      "url": "plugins/network_speed/plugin.json"
     },
     {
       "id": "os_info",
@@ -130,7 +130,7 @@
       "description": "",
       "category": "",
       "sha256": "5e10097cacd1f1de9fb5ae4e6452ac8e68d2aa6e393023c10a94c409a992e6dd",
-      "url": "plugins/public_ip.json"
+      "url": "plugins/public_ip/plugin.json"
     },
     {
       "id": "realtimesync",
@@ -209,8 +209,8 @@
       "version": "1.0.0",
       "description": "",
       "category": "",
-      "sha256": "75f24055a510ee50eaf4a99cb12b77011428bea2371af94237fa79979338cc14",
-      "url": "plugins/vnt.json"
+      "sha256": "26159ccbcf15fb88ef1b4c75b3ff490d8d3d5ad610cef6c512ebc4600a414907",
+      "url": "plugins/vnt/plugin.json"
     },
     {
       "id": "weather",
@@ -230,18 +230,18 @@
       "description": "",
       "category": "",
       "sha256": "44c71e93803d33703f4e6310c423041782bc59e847dca518360e19deb4e64514",
-      "url": "plugins/windows_services.json"
+      "url": "plugins/windows_services/plugin.json"
     }
   ],
   "themes": [
     {
       "id": "dracula",
       "file": "dracula.json",
-      "name": "德古拉 · Dracula",
+      "name": "德古拉",
       "version": "1.0.0",
       "description": "",
-      "sha256": "76c2f9722aa73654f6e4977e3456596deaa41040b101d15d522f35e8730a7a04",
-      "url": "themes/dracula.json"
+      "sha256": "85a9f052a94b9bb9689a690c010bacf081e5b8932de45127728c5cd9c2e680e6",
+      "url": "themes/dracula/theme.json"
     },
     {
       "id": "ink",
@@ -250,7 +250,7 @@
       "version": "1.0.0",
       "description": "",
       "sha256": "1a94437c000a2a9f9cc67e7d3fa3ae61617422eae04b2f4309df341e1d1a6358",
-      "url": "themes/ink.json"
+      "url": "themes/ink/theme.json"
     },
     {
       "id": "light",
@@ -259,16 +259,16 @@
       "version": "1.0.0",
       "description": "",
       "sha256": "f8342aac6c621ae3cf88b5d0ff5fb23dc56252433a399d7bbea3e06402672acb",
-      "url": "themes/light.json"
+      "url": "themes/light/theme.json"
     },
     {
       "id": "matrix-green",
       "file": "matrix-green.json",
-      "name": "矩阵绿 · Matrix Green",
+      "name": "矩阵绿",
       "version": "1.0.0",
       "description": "",
-      "sha256": "953deda1cf0906168a3554d7ec4773b7e1965a434e58313fee3d8b7deb60b008",
-      "url": "themes/matrix-green.json"
+      "sha256": "55a66d348b9df8f7ad64f446a321f3211addd1b282f255956d303411a07abcd6",
+      "url": "themes/matrix-green/theme.json"
     },
     {
       "id": "navy",
@@ -277,7 +277,7 @@
       "version": "1.0.0",
       "description": "",
       "sha256": "556cf6f206374d8ac98096d327d4813a3bb5c83fbb92bb54cc728872953dfaf5",
-      "url": "themes/navy.json"
+      "url": "themes/navy/theme.json"
     },
     {
       "id": "sand",
@@ -286,16 +286,16 @@
       "version": "1.0.0",
       "description": "",
       "sha256": "7a69732e16f0a472165bd11441427e2610c4790d40bf7779dbe1d0396becdddf",
-      "url": "themes/sand.json"
+      "url": "themes/sand/theme.json"
     },
     {
       "id": "solar-amber",
       "file": "solar-amber.json",
-      "name": "暖阳琥珀 · Solar Amber",
+      "name": "暖阳琥珀",
       "version": "1.0.0",
       "description": "",
-      "sha256": "45c075265cb099b5e620dc24a1fe64d4c379900eede50b28914e1e213d24b418",
-      "url": "themes/solar-amber.json"
+      "sha256": "d9f168df6c487af60fdab66ec09c9a384cf51d14a8bffc97587480b51a789271",
+      "url": "themes/solar-amber/theme.json"
     },
     {
       "id": "terminal",
@@ -304,7 +304,7 @@
       "version": "1.0.0",
       "description": "",
       "sha256": "a0d6f9804b39ae56d7b14890614e1aad74dc04f06db2f957167c70ecee4f8cf3",
-      "url": "themes/terminal.json"
+      "url": "themes/terminal/theme.json"
     },
     {
       "id": "violet",
@@ -313,7 +313,7 @@
       "version": "1.0.0",
       "description": "",
       "sha256": "3ce8c96244f2b98cd521da95ff34d922f34fa79007e53cfaf179d447aa3d8107",
-      "url": "themes/violet.json"
+      "url": "themes/violet/theme.json"
     }
   ]
 }

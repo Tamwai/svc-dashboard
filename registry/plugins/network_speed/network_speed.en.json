@@ -1,0 +1,11 @@
+{
+  "name": "Network Traffic",
+  "description": "Shows received and sent traffic per network interface.",
+  "fields.0": "Interfaces",
+  "fields.1": "Status",
+  "table.columns.0": "Interface",
+  "table.columns.1": "Download",
+  "table.columns.2": "Upload",
+  "inputs.targets": "Show interfaces",
+  "inputs.targets.hint": "Targets are discovered from the current data. All are selected by default; unchecking only hides that row, data is still collected."
+}
