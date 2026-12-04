@@ -1,19 +1,22 @@
-# svc-dashboard 本地发布仓库
+# svc-dashboard
 
-本目录用于本地测试插件/主题仓库的发布与更新流程。它本身是一个独立 Git 仓库，不配置远端，也不自动推送。
+本仓库同时存放 svc-dashboard 的程序代码（后续加入）与插件/主题仓库内容。
 
 ## 目录结构
 
 ```text
-registry/
-  index.json        # 仓库清单：plugins 与 themes 两段
-  plugins/          # 插件模板 JSON（一个文件一个模板）
-  themes/           # 主题 JSON
+svc-dashboard/
   README.md
   .gitignore
+  registry/
+    index.json        # 仓库清单：plugins 与 themes 两段
+    plugins/          # 插件模板 JSON（23 个，一个文件一个模板）
+    themes/           # 主题 JSON（9 套）
 ```
 
-## index.json 格式
+## registry 说明
+
+`registry/index.json` 是插件与主题的清单，`url` 相对 `registry/` 根目录，例如 `plugins/disk_usage.json`、`themes/ink.json`。程序会拼成 `<repo>/registry/plugins/xxx.json` 或 `<repo>/registry/themes/xxx.json` 下载。
 
 ```json
 {
@@ -33,8 +36,8 @@ registry/
     {
       "id": "ink",
       "file": "ink.json",
-      "name": "Ink",
-      "version": "",
+      "name": "墨黑",
+      "version": "1.0.0",
       "description": "",
       "sha256": "<文件内容 sha256>",
       "url": "themes/ink.json"
@@ -43,12 +46,12 @@ registry/
 }
 ```
 
-- `url` 为相对仓库根目录的路径；程序会拼成 `<repo>/plugins/xxx.json` 或 `<repo>/themes/xxx.json` 下载。
 - `sha256` 与文件实际内容一致，启用强制校验时用于校验。
+- 新增或修改插件、主题后需同步更新 `index.json`。
 
 ## 本地测试
 
-在项目根目录启动一个静态文件服务：
+在仓库根目录启动静态文件服务：
 
 ```powershell
 python -m http.server 8790 --directory registry
