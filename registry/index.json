@@ -186,10 +186,10 @@
       "id": "tailscale",
       "file": "tailscale.json",
       "name": "Tailscale",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "",
       "category": "",
-      "sha256": "a17edf455696abad7fc2b36ab2a49b852b9625c96b69cd7690740a7cd9daecbc",
+      "sha256": "f1a292ace90a2fafbdfdc23638703f61702941bb0d37fb207ce8ebeba4ae0599",
       "url": "plugins/tailscale.json"
     },
     {

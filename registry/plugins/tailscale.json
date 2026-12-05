@@ -4,7 +4,7 @@
     {
       "id": "cli",
       "type": "command",
-      "cmd": "$d=& 'C:\\Program Files\\Tailscale\\tailscale.exe' status --json 2>$null|ConvertFrom-Json; $mk={param($n,$ips,$on,$os)[pscustomobject]@{name=$n;ip=@($ips|Where-Object{$_ -like '100.*'}|Select-Object -First 1);online=[bool]$on;os=$os}}; $peers=@($d.Self|ForEach-Object{& $mk $_.HostName $_.TailscaleIPs $_.Online $_.OS}) + @($d.Peer.PSObject.Properties|ForEach-Object{& $mk $_.Value.HostName $_.Value.TailscaleIPs $_.Value.Online $_.Value.OS}); [pscustomobject]@{BackendState=$d.BackendState;TailscaleIPs=@($d.TailscaleIPs);User=$d.User;Self=$d.Self;Peers=$peers}|ConvertTo-Json -Depth 8 -Compress",
+      "cmd": "$d=& 'C:\\Program Files\\Tailscale\\tailscale.exe' status --json 2>$null|ConvertFrom-Json; $mk={param($n,$ips,$on,$os)[pscustomobject]@{name=$n;ip=@($ips|Where-Object{$_ -like '100.*'}|Select-Object -First 1);online=[bool]$on;os=$os}}; $peers=@($d.Self|ForEach-Object{& $mk $_.HostName $_.TailscaleIPs $_.Online $_.OS}) + @($d.Peer.PSObject.Properties|ForEach-Object{& $mk $_.Value.HostName $_.Value.TailscaleIPs $_.Value.Online $_.Value.OS}); $uid=[string]$d.Self.UserID; $acct=($d.User.PSObject.Properties|Where-Object{$_.Name -eq $uid}|Select-Object -First 1).Value.LoginName; [pscustomobject]@{BackendState=$d.BackendState;TailscaleIPs=@($d.TailscaleIPs);User=$d.User;Self=$d.Self;Peers=$peers;LoginName=$acct}|ConvertTo-Json -Depth 8 -Compress",
       "parse": "json",
       "cache": 30
     },
@@ -58,7 +58,7 @@
     },
     {
       "label": "账号",
-      "from": "cli.User.{{cli.Self.UserID}}.LoginName",
+      "from": "cli.LoginName",
       "mask": "email"
     },
     {
@@ -105,7 +105,7 @@
       {
         "id": "cli",
         "type": "command",
-        "cmd": "& 'C:\\Program Files\\Tailscale\\tailscale.exe' status --json 2>&1",
+        "cmd": "$d=& 'C:\\Program Files\\Tailscale\\tailscale.exe' status --json 2>$null|ConvertFrom-Json; $uid=[string]$d.Self.UserID; $acct=($d.User.PSObject.Properties|Where-Object{$_.Name -eq $uid}|Select-Object -First 1).Value.LoginName; [pscustomobject]@{BackendState=$d.BackendState;TailscaleIPs=@($d.TailscaleIPs);User=$d.User;Self=$d.Self;LoginName=$acct}|ConvertTo-Json -Depth 8 -Compress",
         "parse": "json",
         "cache": 30
       },
@@ -133,7 +133,7 @@
       },
       {
         "label": "账号",
-        "from": "cli.User.{{cli.Self.UserID}}.LoginName",
+        "from": "cli.LoginName",
         "mask": "email"
       },
       {
@@ -142,7 +142,7 @@
       }
     ]
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "source": "",
   "_base": {
     "enabled": true,
@@ -151,7 +151,7 @@
       {
         "id": "cli",
         "type": "command",
-        "cmd": "$d=& 'C:\\Program Files\\Tailscale\\tailscale.exe' status --json 2>$null|ConvertFrom-Json; $mk={param($n,$ips,$on,$os)[pscustomobject]@{name=$n;ip=@($ips|Where-Object{$_ -like '100.*'}|Select-Object -First 1);online=[bool]$on;os=$os}}; $peers=@($d.Self|ForEach-Object{& $mk $_.HostName $_.TailscaleIPs $_.Online $_.OS}) + @($d.Peer.PSObject.Properties|ForEach-Object{& $mk $_.Value.HostName $_.Value.TailscaleIPs $_.Value.Online $_.Value.OS}); [pscustomobject]@{BackendState=$d.BackendState;TailscaleIPs=@($d.TailscaleIPs);User=$d.User;Self=$d.Self;Peers=$peers}|ConvertTo-Json -Depth 8 -Compress",
+        "cmd": "$d=& 'C:\\Program Files\\Tailscale\\tailscale.exe' status --json 2>$null|ConvertFrom-Json; $mk={param($n,$ips,$on,$os)[pscustomobject]@{name=$n;ip=@($ips|Where-Object{$_ -like '100.*'}|Select-Object -First 1);online=[bool]$on;os=$os}}; $peers=@($d.Self|ForEach-Object{& $mk $_.HostName $_.TailscaleIPs $_.Online $_.OS}) + @($d.Peer.PSObject.Properties|ForEach-Object{& $mk $_.Value.HostName $_.Value.TailscaleIPs $_.Value.Online $_.Value.OS}); $uid=[string]$d.Self.UserID; $acct=($d.User.PSObject.Properties|Where-Object{$_.Name -eq $uid}|Select-Object -First 1).Value.LoginName; [pscustomobject]@{BackendState=$d.BackendState;TailscaleIPs=@($d.TailscaleIPs);User=$d.User;Self=$d.Self;Peers=$peers;LoginName=$acct}|ConvertTo-Json -Depth 8 -Compress",
         "parse": "json",
         "cache": 30
       },
@@ -205,7 +205,7 @@
       },
       {
         "label": "账号",
-        "from": "cli.User.{{cli.Self.UserID}}.LoginName",
+        "from": "cli.LoginName",
         "mask": "email"
       },
       {
