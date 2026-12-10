@@ -906,6 +906,7 @@ def app_apply_update(info):
         # PyInstaller onefile 父进程会给 python 子进程设 _MEIPASS2；原样传给新 exe
         # 会让它误入「已解包子阶段」分支，必须剥掉，让新 exe 正常解包自己。
         env.pop('_MEIPASS2', None)
+        dn = open(K.os.devnull, 'r+b')
         # 子进程输出落盘：万一重启失败，config/relaunch.log 里有真实原因。
         diag = open(str(K.ROOT / 'config' / 'relaunch.log'), 'ab')
         # 逃逸 PyInstaller 的 Job Object（KILL_ON_JOB_CLOSE 会在旧进程退出时
@@ -934,23 +935,28 @@ def app_apply_update(info):
             except OSError:
                 continue
         K.LOGGER.info('app update applied: v%s (%d bytes, relaunch pid %s)', info.get('latest'), len(data), spawned_pid)
-        # 验证式重启：等新进程真正接管端口再退场；失败则经 explorer.exe 再拉一次
-        # （explorer 在本进程的 job 之外，启动的新进程不受 KILL_ON_JOB_CLOSE 连坐）。
+        # 验证式重启：等新进程真正接管端口且版本号切到位再退场；失败则经
+        # explorer.exe 再拉一次（explorer 在本进程的 job 之外，新进程不受
+        # KILL_ON_JOB_CLOSE 连坐）。注意不能只探端口：旧进程自己就占着端口，
+        # 会立刻探通并提前退场。
         host = str(K.load_settings().get('host') or '127.0.0.1')
         if host in ('', '0.0.0.0', '::'):
             host = '127.0.0.1'
         port = int(K.load_settings().get('port') or 8777)
+        latest = str(info.get('latest') or '')
         came_up = False
-        for _ in range(40):
+        for _ in range(60):
             K.time.sleep(0.5)
             try:
-                K.urllib.request.urlopen('http://%s:%d/api/status' % (host, port), timeout=1.5).read(16)
-                came_up = True
-                break
+                d = K.json.loads(K.urllib.request.urlopen(
+                    'http://%s:%d/api/status' % (host, port), timeout=1.5).read(256).decode('utf-8'))
+                if latest and str(d.get('appVersion') or '') == latest:
+                    came_up = True
+                    break
             except Exception:
                 continue
         if not came_up:
-            K.LOGGER.warning('app update relaunch not up in 20s, retry via explorer.exe')
+            K.LOGGER.warning('app update relaunch not verified in 30s, retry via explorer.exe')
             K.subprocess.Popen(['explorer.exe', exe])
         K.os._exit(0)
     except Exception as exc:

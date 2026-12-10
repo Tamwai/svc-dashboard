@@ -1,6 +1,6 @@
 {
-  "version": "1.0.5",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.5/svc-dashboard.exe",
-  "sha256": "d9f4785d5d8fafa9d1a93cce260896d1ab39088360dac49a898de9511cf43f57",
-  "notes": "自更新链路实测发版（与 v1.0.4 代码一致）：用于验证验证式重启与兜底拉起的完整闭环"
+  "version": "1.0.6",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.6/svc-dashboard.exe",
+  "sha256": "0ab4f6629cd83a41e12a03f07425f7488915ee9848b08f27917c145f57cf354f",
+  "notes": "修复自更新 apply 线程 NameError（dn 未定义）；版本感知验证式重启（新进程版本号切到位旧进程才退场）+ explorer 兜底"
 }
