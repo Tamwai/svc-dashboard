@@ -1,6 +1,6 @@
 {
-  "version": "1.0.16",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.16/svc-dashboard.exe",
-  "sha256": "a988961fbac4c878e8eba5807c65ed16b23723c89ea8cf6d9753dd99173144d1",
-  "notes": "自更新重启架构重构：旧实例先释放端口，由非 daemon 编排线程拉起新 exe 并验证版本，失败自动重试 + explorer 兜底 + 批处理安全网"
+  "version": "1.0.17",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.17/svc-dashboard.exe",
+  "sha256": "4926254bb4d1fd933098e81c9bfb75c05cb114d3c561b0f68aa6dc82b1c267fe",
+  "notes": "自更新链路终验发版（与 v1.0.16 代码一致）：验证编排线程重启架构的完整闭环"
 }
