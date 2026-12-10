@@ -50,7 +50,12 @@ def _render_cache_key():
         except OSError:
             files = []
         for p in files:
-            parts.append((str(p.relative_to(K.ROOT)), _file_sig(p)))
+            try:
+                rel = str(p.relative_to(K.ROOT))
+            except ValueError:
+                # 冻结模式下只读资源（i18n）在解包目录，不在 ROOT 下；用相对 base 的路径
+                rel = str(p.relative_to(base))
+            parts.append((rel, _file_sig(p)))
     return tuple(parts)
 
 def _declared_local_endpoints():

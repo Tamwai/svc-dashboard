@@ -19,6 +19,11 @@ resolve_template / json_path，结果同样可被 fields 引用。函数走白�
 字段除 from 路径外，还可用 template 或 parts 做模板/复合值展示。
 """
 
+import sys
+if getattr(sys, 'frozen', False):
+    # 冻结模式：命名空间锚定 exe 本体，config 落 exe 所在目录
+    __file__ = sys.executable
+
 from app.runtime import install
 
 install(globals())

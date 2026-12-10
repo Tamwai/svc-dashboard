@@ -5,7 +5,15 @@
 """
 
 import os as _os
-__file__ = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "svc_dashboard.py")
+import sys as _sys
+if getattr(_sys, 'frozen', False):
+    # PyInstaller 冻结模式：ROOT 锚定 exe 所在目录（config 与 exe 同级，便携式），
+    # 只读资源（i18n）在解包目录 _MEIPASS 内
+    __file__ = _sys.executable
+    _RESOURCE_ROOT = _os.path.dirname(_os.path.abspath(_sys.executable)) if not getattr(_sys, '_MEIPASS', '') else _sys._MEIPASS
+else:
+    __file__ = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "svc_dashboard.py")
+    _RESOURCE_ROOT = ''
 del _os
 
 
@@ -40,7 +48,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent
-I18N_DIR = ROOT / 'i18n'
+I18N_DIR = (Path(_RESOURCE_ROOT) if _RESOURCE_ROOT else ROOT) / 'i18n'
+del _sys
+del _RESOURCE_ROOT
 PLUGIN_DIR = ROOT / 'config' / 'plugins'
 INSTANCE_DIR = ROOT / 'config' / 'instances'
 INSTANCE_BACKUP_DIR = ROOT / 'config' / 'instance_backups'

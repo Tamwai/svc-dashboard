@@ -534,6 +534,11 @@
         <div class="pm-hint" id="sec-hint">仅本机可访问</div>
         <div class="pm-hint" id="sec-who">当前访问：本机（可修改全部安全设置）</div>
         <div class="pm-hint" id="sec-remote-hint"></div>
+        <div class="pm-row" id="app-update-row" title="检查 GitHub 上的新版本并自动更新（exe 模式可用）"><label>程序更新</label>
+          <span id="app-update-msg" class="pm-hint" style="flex:1;min-width:0">v--</span>
+          <button type="button" id="btn-update-check" title="检查新版本">检查更新</button>
+          <button type="button" id="btn-update-apply" style="display:none" title="下载并替换本程序，自动重启">一键更新</button>
+        </div>
         <div class="pm-row"><label class="chk"><input type="checkbox" id="auto" checked> 自动刷新</label></div>
         <div class="pm-row"><label>刷新间隔</label>
           <select id="interval" title="刷新间隔">
@@ -1623,6 +1628,63 @@ async function confirmStop() {
   }
 }
 
+async function checkAppUpdate() {
+  const msg = $('app-update-msg');
+  const btn = $('btn-update-check');
+  if (btn) btn.disabled = true;
+  if (msg) msg.textContent = '检查中…';
+  try {
+    const d = await (await fetch('api/app/update-check', {cache:'no-store'})).json();
+    window.__updateInfo = d;
+    const ab = $('btn-update-apply');
+    if (d.available) {
+      if (msg) msg.textContent = '发现新版本 v' + d.latest + '（当前 v' + d.current + '）';
+      if (ab) ab.style.display = '';
+    } else {
+      if (msg) msg.textContent = d.msg || '已是最新版本';
+      if (ab) ab.style.display = 'none';
+    }
+  } catch (e) {
+    if (msg) msg.textContent = '检查失败：' + e.message;
+  }
+  if (btn) btn.disabled = false;
+}
+async function applyAppUpdate() {
+  const msg = $('app-update-msg');
+  const ab = $('btn-update-apply');
+  if (ab) ab.disabled = true;
+  if (msg) msg.textContent = '正在下载并更新，服务将自动重启…';
+  try {
+    const r = await fetch('api/app/update-apply', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(window.__updateInfo || {})});
+    const d = await r.json();
+    if (!d.ok) {
+      if (msg) msg.textContent = d.error || '更新失败';
+      if (ab) ab.disabled = false;
+      return;
+    }
+    let n = 0;
+    const t = setInterval(async () => {
+      n++;
+      try {
+        const st = await (await fetch('api/status', {cache:'no-store'})).json();
+        if (window.__updateInfo && st.appVersion && st.appVersion !== window.__updateInfo.current) {
+          clearInterval(t);
+          location.reload();
+          return;
+        }
+      } catch (e) {}
+      if (n > 60) {
+        clearInterval(t);
+        if (msg) msg.textContent = '等待重启超时，请手动刷新页面';
+        if (ab) ab.disabled = false;
+      }
+    }, 2000);
+  } catch (e) {
+    if (msg) msg.textContent = '更新失败：' + e.message;
+    if (ab) ab.disabled = false;
+  }
+}
+
 function applySecurityUI(s) {
   const la = document.getElementById('lan-access');
   const rt = document.getElementById('require-token');
@@ -1634,6 +1696,8 @@ function applySecurityUI(s) {
   REMOTE_EDITS_ALLOWED = !!s.allowRemotePluginEdits;
   if (ac) ac.checked = !!s.allowLocalArbitraryCommands;
   if (s.isLocal !== undefined) IS_LOCAL = !!s.isLocal;
+  const _um = $('app-update-msg');
+  if (_um) _um.textContent = 'v' + (s.appVersion || '?');
   if (s.hasPassword !== undefined) HAS_PASSWORD = !!s.hasPassword;
   if (la) la.checked = LAN_ACCESS;
   if (rt) rt.checked = REQUIRE_TOKEN;
@@ -4584,6 +4648,8 @@ $('require-token').addEventListener('change', saveSecurity);
 $('remote-plugin-edits').addEventListener('change', saveSecurity);
 if ($('allow-local-arbitrary-commands')) $('allow-local-arbitrary-commands').addEventListener('change', saveSecurity);
 if ($('allow-lan-restart')) $('allow-lan-restart').addEventListener('change', saveSecurity);
+if ($('btn-update-check')) $('btn-update-check').addEventListener('click', checkAppUpdate);
+if ($('btn-update-apply')) $('btn-update-apply').addEventListener('click', applyAppUpdate);
 if ($('svc-restart')) $('svc-restart').addEventListener('click', openRestartDialog);
 if ($('svc-restart-cancel')) $('svc-restart-cancel').addEventListener('click', closeRestartDialog);
 if ($('svc-restart-go')) $('svc-restart-go').addEventListener('click', confirmRestart);

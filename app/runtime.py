@@ -153,7 +153,11 @@ def install(namespace):
                     except (ValueError, OSError):
                         continue
                     namespace[k] = dst_root / rel
-    namespace["__svc_source_text__"] = source.text()
+    try:
+        namespace["__svc_source_text__"] = source.text()
+    except Exception:
+        # 冻结模式下无 .py 源文件可聚合；该字段仅静态检查使用
+        namespace["__svc_source_text__"] = ""
 
     # (5) 顶层副作用等价：_setup_logging() 幂等，按 svc_file 派生路径落盘。
     lg = namespace.get("_setup_logging")

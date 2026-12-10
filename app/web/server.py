@@ -109,9 +109,22 @@ def _browser_urls(host, port):
 
 # <<<SEGMENT:S035|12090-12129>>>
 def main():
+    # 冻结自更新重启：等待旧进程释放端口；顺带清理上次更新遗留的 .old
+    relaunch = K.os.environ.get('SVC_FROZEN_RELAUNCH') == '1'
+    if getattr(K.sys, 'frozen', False):
+        try:
+            _stale = K.sys.executable + '.old'
+            if K.os.path.exists(_stale):
+                K.os.remove(_stale)
+        except Exception as exc:
+            K._log_exc('stale_old_cleanup', exc)
     s = K.load_settings()
     K.ensure_config_v3()
     s = K.load_settings()
+    for _ in range(40 if relaunch else 1):
+        if not _port_in_use(s['host'], s['port']):
+            break
+        K.time.sleep(0.5)
     if _port_in_use(s['host'], s['port']):
         pid = _port_owner_pid(s['port'])
         print('启动失败：端口 %d 已被占用（可能已有看板实例在运行%s）。' % (s['port'], '，PID ' + pid if pid else ''))

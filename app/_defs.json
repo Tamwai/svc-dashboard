@@ -424,7 +424,7 @@
  "save_instance": "app/storage/cards.py",
  "save_instance_order": "app/storage/cards.py",
  "ensure_default_card": "app/storage/cards.py",
-    "save_plugin_config": "app/storage/cards.py",
+ "save_plugin_config": "app/storage/cards.py",
  "save_queries": "app/storage/queries.py",
  "save_query": "app/storage/queries.py",
  "save_repos": "app/updates.py",
@@ -457,5 +457,9 @@
  "upgrade_config": "app/storage/plugins.py",
  "urllib": "app/constants.py",
  "uuid": "app/constants.py",
- "webbrowser": "app/constants.py"
+ "webbrowser": "app/constants.py",
+ "app_check_update": "app/web/handler.py",
+ "app_apply_update": "app/web/handler.py",
+ "_ver_tuple": "app/web/handler.py",
+ "_update_dl_host_ok": "app/web/handler.py"
 }

@@ -347,6 +347,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == '/api/status':
             self._json({'appVersion': K.APP_VERSION, 'plugins': K.get_status(lang=self._req_lang()), 'ts': K.time.time()})
+        elif path == '/api/app/update-check':
+            self._json(K.app_check_update())
         elif path == '/api/plugins':
             self._json({'plugins': K.list_plugin_configs(self._req_lang()), 'steps': list(K.STEP_TYPES), 'refreshMs': K.load_settings().get('refreshMs', 5000)})
         elif path == '/api/repos':
@@ -397,7 +399,7 @@ class Handler(BaseHTTPRequestHandler):
             cid, is_new, scheme = self._scheme_context(max_width=max_width)
             schemes = K.list_schemes()
             schemes = [scheme if str(x.get('id')) == str(scheme.get('id')) else x for x in schemes]
-            payload = {'defaultWidth': s.get('defaultWidth', 360), 'masonryMinColWidth': s.get('masonryMinColWidth', 280), 'cardLayout': K.copy.deepcopy(scheme.get('cardLayout') or {}), 'profiles': K.scheme_profiles(schemes), 'schemes': [K.scheme_public(x) for x in schemes], 'scheme': K.scheme_public(scheme), 'clientId': cid, 'instanceOrder': K.card_order(s), 'pluginGroupOrder': K.template_order(s), 'lanAccess': bool(s.get('lanAccess')), 'requireToken': bool(s.get('requireToken')), 'hasPassword': bool(s.get('accessTokenHash')), 'allowedReadPaths': s.get('allowedReadPaths') or [], 'allowedHosts': s.get('allowedHosts') or [], 'requireSha256': bool(s.get('requireSha256')), 'allowRemotePluginEdits': bool(s.get('allowRemotePluginEdits')), 'allowLocalArbitraryCommands': bool(s.get(K.ALLOW_LOCAL_CAPABILITY_KEY)), 'allowLanRestart': bool(s.get('allowLanRestart')), 'isLocal': self._is_local()}
+            payload = {'defaultWidth': s.get('defaultWidth', 360), 'masonryMinColWidth': s.get('masonryMinColWidth', 280), 'cardLayout': K.copy.deepcopy(scheme.get('cardLayout') or {}), 'profiles': K.scheme_profiles(schemes), 'schemes': [K.scheme_public(x) for x in schemes], 'scheme': K.scheme_public(scheme), 'clientId': cid, 'instanceOrder': K.card_order(s), 'pluginGroupOrder': K.template_order(s), 'lanAccess': bool(s.get('lanAccess')), 'requireToken': bool(s.get('requireToken')), 'hasPassword': bool(s.get('accessTokenHash')), 'allowedReadPaths': s.get('allowedReadPaths') or [], 'allowedHosts': s.get('allowedHosts') or [], 'requireSha256': bool(s.get('requireSha256')), 'allowRemotePluginEdits': bool(s.get('allowRemotePluginEdits')), 'allowLocalArbitraryCommands': bool(s.get(K.ALLOW_LOCAL_CAPABILITY_KEY)), 'allowLanRestart': bool(s.get('allowLanRestart')), 'appVersion': str(K.APP_VERSION), 'isLocal': self._is_local()}
             headers = []
             if is_new:
                 headers.append(('Set-Cookie', 'svc_client=%s; Path=/; Max-Age=31536000; SameSite=Lax' % cid))
@@ -511,18 +513,8 @@ class Handler(BaseHTTPRequestHandler):
 
             def _do_restart():
                 try:
-                    from app import constants as _const
-                    _root = str(_const.ROOT)
-                    _helper = _os.path.join(_root, 'scripts', 'restart_service.py')
                     _pid = _os.getpid()
                     _port = int(s.get('port') or 8777)
-                    _cmd = [_sys.executable, _helper,
-                            '--wait-pid', str(_pid),
-                            '--port', str(_port),
-                            '--cwd', _root,
-                            '--launch', 'start-secure.bat',
-                            '--timeout', '60',
-                            '--max-retry', '2']
                     _flags = 0
                     if _os.name == 'nt':
                         # CREATE_NO_WINDOW（而非 DETACHED_PROCESS）：helper 自带隐形控制台，
@@ -530,6 +522,26 @@ class Handler(BaseHTTPRequestHandler):
                         # 不再每次探测弹黑窗；CREATE_NEW_PROCESS_GROUP 保留进程组隔离。
                         _flags = 0x08000000 | 0x00000200
                     _dn = open(_os.devnull, 'r+b')
+                    if getattr(_sys, 'frozen', False):
+                        # 冻结模式：无启动链脚本，直接分离拉起新 exe，由其等待端口释放
+                        _froot = _os.path.dirname(_os.path.abspath(_sys.executable))
+                        _fenv = dict(_os.environ)
+                        _fenv['SVC_FROZEN_RELAUNCH'] = '1'
+                        _subprocess.Popen([_sys.executable], cwd=_froot,
+                                          stdin=_dn, stdout=_dn, stderr=_dn,
+                                          creationflags=_flags, close_fds=True, env=_fenv)
+                        _time.sleep(1.0)
+                        _os._exit(0)
+                    from app import constants as _const
+                    _root = str(_const.ROOT)
+                    _helper = _os.path.join(_root, 'scripts', 'restart_service.py')
+                    _cmd = [_sys.executable, _helper,
+                            '--wait-pid', str(_pid),
+                            '--port', str(_port),
+                            '--cwd', _root,
+                            '--launch', 'start-secure.bat',
+                            '--timeout', '60',
+                            '--max-retry', '2']
                     _subprocess.Popen(_cmd, cwd=_root, stdin=_dn, stdout=_dn, stderr=_dn,
                                       creationflags=_flags, close_fds=True)
                     _time.sleep(1.0)
@@ -565,6 +577,33 @@ class Handler(BaseHTTPRequestHandler):
                 _os2._exit(0)
 
             _threading2.Thread(target=_do_stop, daemon=True).start()
+        elif path == '/api/app/update-apply':
+            # 与重启一致的权限模型：本机直更；远程需局域网访问+允许重启+访问密码
+            s3 = K.load_settings()
+            if not self._is_local() and not (bool(s3.get('lanAccess', False)) and bool(s3.get('allowLanRestart', False))):
+                self._json({'ok': False, 'error': '远程更新需同时开启「允许局域网访问」与「允许局域网/手机端重启服务」'}, status=403)
+                return
+            _pd3 = data if isinstance(data, dict) else {}
+            if not self._token_ok(str(_pd3.get('password') or _pd3.get('token') or '')):
+                self._json({'ok': False, 'error': '访问密码不正确'}, status=403)
+                return
+            info = K.app_check_update(force=True)
+            if not info.get('available'):
+                self._json({'ok': False, 'error': info.get('msg') or '当前已是最新版本'})
+                return
+            if not getattr(K.sys, 'frozen', False):
+                self._json({'ok': False, 'error': '源码运行模式请用 git pull 更新'})
+                return
+            self._json({'ok': True, 'updating': True, 'version': info.get('latest')})
+            try:
+                self.wfile.flush()
+            except Exception as exc:
+                K._log_exc('update_flush', exc)
+
+            def _do_update():
+                K.app_apply_update(info)
+
+            _threading.Thread(target=_do_update, daemon=True).start()
         elif path == '/api/token/reset':
             if not self._is_local():
                 self._json({'ok': False, 'error': '重置访问密码只能在本机操作'})
@@ -770,5 +809,106 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:
             K._log_exc('log_message', exc)
             K.LOGGER.exception('log_message failed')
+
+_APP_UPDATE_MANIFEST = 'release.json'
+_APP_UPDATE_DL_SUFFIX = ('github.com', 'githubusercontent.com')
+_APP_UPDATE_CACHE = None
+
+
+def _ver_tuple(v):
+    """版本号转可比较元组；解析失败按 0 处理。"""
+    try:
+        return tuple(int(x) for x in str(v).strip().lstrip('vV ').split('.'))
+    except Exception:
+        return (0,)
+
+
+def app_check_update(force=False):
+    """读取仓库 release.json 与 APP_VERSION 比对。60 秒缓存，force 跳过。"""
+    out = {'ok': False, 'current': str(K.APP_VERSION), 'latest': '', 'available': False,
+           'url': '', 'sha256': '', 'notes': '', 'frozen': bool(getattr(K.sys, 'frozen', False))}
+    now = K.time.time()
+    if not force:
+        cached = globals().get('_APP_UPDATE_CACHE')
+        if cached and now - cached.get('ts', 0) < 60:
+            return cached.get('data') or out
+    try:
+        base = str((K.DEFAULT_REPOS or [''])[0]).rstrip('/')
+        man = K.json.loads(K._http_get(base + '/' + _APP_UPDATE_MANIFEST).decode('utf-8'))
+        latest = str(man.get('version') or '').strip()
+        out['ok'] = True
+        out['latest'] = latest
+        out['url'] = str(man.get('url') or '')
+        out['sha256'] = str(man.get('sha256') or '')
+        out['notes'] = str(man.get('notes') or '')
+        out['available'] = bool(latest and _ver_tuple(latest) > _ver_tuple(K.APP_VERSION))
+        out['msg'] = ('发现新版本 v%s' % latest) if out['available'] else ('已是最新版本 v%s' % K.APP_VERSION)
+    except Exception as exc:
+        out['msg'] = '检查更新失败: %s' % K._exc_code(exc)
+        K._log_exc('app_check_update', exc)
+    globals()['_APP_UPDATE_CACHE'] = {'ts': now, 'data': out}
+    return out
+
+
+def _update_dl_host_ok(url):
+    """更新下载仅允许 GitHub 域（含 release 资产重定向目标）。"""
+    try:
+        host = (K.urllib.parse.urlparse(url).hostname or '').lower().rstrip('.')
+    except Exception:
+        return False
+    return any(host == d or host.endswith('.' + d) for d in _APP_UPDATE_DL_SUFFIX)
+
+
+def app_apply_update(info):
+    """下载新 exe → sha256 校验 → 旧 exe 改名 .old（回滚备份）→ 落新 exe → 分离重启。"""
+    try:
+        url = str(info.get('url') or '')
+        sha = str(info.get('sha256') or '').strip().lower()
+        if not url or not _update_dl_host_ok(url):
+            K.LOGGER.warning('app update: url not allowed: %s', url)
+            return
+        req = K.urllib.request.Request(url, headers={'User-Agent': 'svc-dashboard-updater'})
+        with K.urllib.request.urlopen(req, timeout=180) as resp:
+            final = resp.geturl()
+            if not _update_dl_host_ok(final):
+                K.LOGGER.warning('app update: redirect host not allowed: %s', final)
+                return
+            data = resp.read()
+        if len(data) < 1024 * 1024:
+            K.LOGGER.warning('app update: download too small (%d bytes), abort', len(data))
+            return
+        if sha and K.hashlib.sha256(data).hexdigest() != sha:
+            K.LOGGER.warning('app update: sha256 mismatch, abort')
+            return
+        exe = K.sys.executable
+        old = exe + '.old'
+        try:
+            if K.os.path.exists(old):
+                K.os.remove(old)
+        except Exception as exc:
+            K._log_exc('app_update_rm_old', exc)
+        K.os.replace(exe, old)
+        tmp = exe + '.new'
+        with open(tmp, 'wb') as f:
+            f.write(data)
+        K.os.replace(tmp, exe)
+        flags = (0x08000000 | 0x00000200) if K.os.name == 'nt' else 0
+        env = dict(K.os.environ)
+        env['SVC_FROZEN_RELAUNCH'] = '1'
+        dn = open(K.os.devnull, 'r+b')
+        K.subprocess.Popen([exe], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
+                           creationflags=flags, close_fds=True, env=env)
+        K.LOGGER.info('app update applied: v%s (%d bytes)', info.get('latest'), len(data))
+        K.time.sleep(1.0)
+        K.os._exit(0)
+    except Exception as exc:
+        K._log_exc('app_apply_update', exc)
+        try:
+            exe = K.sys.executable
+            if not K.os.path.exists(exe) and K.os.path.exists(exe + '.old'):
+                K.os.replace(exe + '.old', exe)
+                K.LOGGER.info('app update rolled back from .old')
+        except Exception:
+            pass
 # <<<END:S032>>>
 
