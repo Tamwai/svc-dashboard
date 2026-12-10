@@ -528,7 +528,8 @@ class Handler(BaseHTTPRequestHandler):
                         _froot = _os.path.dirname(_os.path.abspath(_sys.executable))
                         _fenv = dict(_os.environ)
                         _fenv['SVC_FROZEN_RELAUNCH'] = '1'
-                        _fenv.pop('_MEIPASS2', None)
+                        _fenv = {k: v for k, v in _fenv.items()
+                                 if not (k.startswith('_PYI') or k.startswith('PYINSTALLER') or k == '_MEIPASS2')}
                         for _f in (_flags | 0x01000000, _flags):
                             try:
                                 _subprocess.Popen([_sys.executable], cwd=_froot,
@@ -903,9 +904,12 @@ def app_apply_update(info):
         flags = (0x08000000 | 0x00000200) if K.os.name == 'nt' else 0
         env = dict(K.os.environ)
         env['SVC_FROZEN_RELAUNCH'] = '1'
-        # PyInstaller onefile 父进程会给 python 子进程设 _MEIPASS2；原样传给新 exe
-        # 会让它误入「已解包子阶段」分支，必须剥掉，让新 exe 正常解包自己。
-        env.pop('_MEIPASS2', None)
+        # PyInstaller 6.x onefile 父进程给 python 子进程设了 _PYI_PARENT_PROCESS_LEVEL
+        # 等内部变量；原样传给新 exe 会让它误判自己是「第二阶段」而跳过解包、
+        # 跑在旧实例的解包目录里，旧进程退出清理目录后即静默死亡。
+        # 必须剥掉全部 PyInstaller 内部变量，让新 exe 正常解包自己。
+        env = {k: v for k, v in env.items()
+               if not (k.startswith('_PYI') or k.startswith('PYINSTALLER') or k == '_MEIPASS2')}
         dn = open(K.os.devnull, 'r+b')
         # 子进程输出落盘：万一重启失败，config/relaunch.log 里有真实原因。
         diag = open(str(K.ROOT / 'config' / 'relaunch.log'), 'ab')
@@ -926,7 +930,8 @@ def app_apply_update(info):
         wenv = dict(K.os.environ)
         wenv['SVC_FROZEN_RELAUNCH'] = ''
         wenv['SVC_FROZEN_WATCHDOG'] = '1'
-        wenv.pop('_MEIPASS2', None)
+        wenv = {k: v for k, v in wenv.items()
+                if not (k.startswith('_PYI') or k.startswith('PYINSTALLER') or k == '_MEIPASS2')}
         for f in (flags | 0x01000000, flags):
             try:
                 K.subprocess.Popen([exe], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
@@ -965,7 +970,8 @@ def app_apply_update(info):
                 f.write(net)
             K.subprocess.Popen(['cmd', '/c', net_path], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
                                creationflags=flags, close_fds=True,
-                               env={k: v for k, v in K.os.environ.items() if k != '_MEIPASS2'})
+                               env={k: v for k, v in K.os.environ.items()
+                                    if not (k.startswith('_PYI') or k.startswith('PYINSTALLER') or k == '_MEIPASS2')})
             K.LOGGER.info('app update: cmd safety net armed (%s)', net_path)
         except Exception as exc:
             K._log_exc('app_update_safety_net', exc)
