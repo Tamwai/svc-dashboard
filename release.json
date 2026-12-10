@@ -1,6 +1,6 @@
 {
-  "version": "1.0.14",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.14/svc-dashboard.exe",
-  "sha256": "8488eb0a125a4e7ad7d16ff84d8e762e66ed25831e540f448a73bc6b367fc83e",
-  "notes": "修复自更新重启的真正根因：剥除 PyInstaller 6 的 _PYI_* 内部环境变量，新 exe 不再误入第二阶段分支而静默死亡"
+  "version": "1.0.15",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.15/svc-dashboard.exe",
+  "sha256": "a43430b4d7431fa2f784767900528d46895bd1b82022b7ade1708e4c80ad130d",
+  "notes": "自更新链路终验发版（与 v1.0.14 代码一致）：验证 _PYI_* 环境变量根因修复后的完整闭环"
 }
