@@ -951,7 +951,9 @@ def _frozen_relaunch_orchestrate(host, port, exe, latest=None, server=None):
     net_done = False
     dn = open(_os.devnull, 'r+b')
     try:
-        diag = open(str(K.ROOT / 'config' / 'relaunch.log'), 'ab')
+        _cfg_dir = K.ROOT / 'config'
+        _os.makedirs(str(_cfg_dir), exist_ok=True)
+        diag = open(str(_cfg_dir / 'relaunch.log'), 'ab')
     except Exception:
         diag = dn
 
@@ -975,7 +977,9 @@ def _frozen_relaunch_orchestrate(host, port, exe, latest=None, server=None):
 
     def _arm_net():
         try:
-            net_path = str(K.ROOT / 'config' / 'safety-net.cmd')
+            _cfg_dir = K.ROOT / 'config'
+            _os.makedirs(str(_cfg_dir), exist_ok=True)
+            net_path = str(_cfg_dir / 'safety-net.cmd')
             net = (
                 '@echo off\r\n'
                 'for /L %%%%i in (1,1,20) do (\r\n'
