@@ -12,7 +12,7 @@
     {
       "id": "ver",
       "type": "command",
-      "cmd": "$exe=('{{vars.crossdeskExe}}'); if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $c=Get-Command CrossDesk.exe -ErrorAction SilentlyContinue; if($c -and $c.Source){$exe=$c.Source} }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $h=@((Join-Path ${env:ProgramFiles(x86)} 'CrossDesk\\CrossDesk.exe'),(Join-Path $env:ProgramFiles 'CrossDesk\\CrossDesk.exe')); foreach($p in $h){ if($p -and (Test-Path -LiteralPath $p)){$exe=$p;break} } }; if(-not $exe){$exe='C:\\Program Files (x86)\\CrossDesk\\CrossDesk.exe'}; $v=(Get-Item -LiteralPath $exe).VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+      "cmd": "$exe=('{{vars.crossdeskExe}}'); if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $c=Get-Command CrossDesk.exe -ErrorAction SilentlyContinue; if($c -and $c.Source){$exe=$c.Source} }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $h=@((Join-Path ${env:ProgramFiles(x86)} 'CrossDesk\\CrossDesk.exe'),(Join-Path $env:ProgramFiles 'CrossDesk\\CrossDesk.exe')); foreach($p in $h){ if($p -and (Test-Path -LiteralPath $p)){$exe=$p;break} } }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ Write-Output 'CROSSDESK_NOT_INSTALLED'; exit 0 }; $v=(Get-Item -LiteralPath $exe).VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
       "parse": "text",
       "cache": 86400
     }
@@ -41,7 +41,7 @@
       "from": "ver._text"
     }
   ],
-  "version": "1.1.0",
+  "version": "1.1.1",
   "source": "https://raw.githubusercontent.com/Tamwai/svc-dashboard/main/registry/plugins/crossdesk/plugin.json",
   "id": "crossdesk",
   "enabled": true,

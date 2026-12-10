@@ -1,5 +1,5 @@
 {
-  "name": "Clash 面板 (mihomo)",
+  "name": "Clash 监控 (mihomo)",
   "steps": [
     {
       "id": "ver",
@@ -60,11 +60,11 @@
   "inputs": [
     {
       "key": "baseUrl",
-      "label": "服务地址",
+      "label": "面板 API 地址",
       "type": "text",
       "default": "http://127.0.0.1:9999",
       "placeholder": "如 http://192.168.1.1:9999",
-      "hint": "Clash/mihomo 兼容外部控制器地址（ShellClash、OpenClash、Clash Verge 等通用），按实际填写"
+      "hint": "读的是 Clash/mihomo 兼容面板的外部控制器 API（ShellClash、OpenClash、Clash Verge、mihomo 等通用），默认 http://127.0.0.1:9999"
     }
   ]
 }

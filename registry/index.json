@@ -1,6 +1,6 @@
 {
   "name": "svc-dashboard local registry",
-  "generatedAt": "2026-12-10 17:45:00",
+  "generatedAt": "2026-12-10 17:50:00",
   "plugins": [
     {
       "id": "cpu_panel",
@@ -19,7 +19,7 @@
       "version": "1.1.0",
       "description": "",
       "category": "",
-      "sha256": "8727031d67e090df103ebf07357e06ada71970c5bd272eda96edda3bbfb9e83f",
+      "sha256": "0147a3229a25946dd3caad5fc78fb9a01b69aef262537a3c1caf6362869c5b5c",
       "url": "plugins/crossdesk/crossdesk.json"
     },
     {
@@ -155,11 +155,11 @@
     {
       "id": "shellclash",
       "file": "shellclash.json",
-      "name": "Clash 面板 (mihomo)",
+      "name": "Clash 监控 (mihomo)",
       "version": "1.1.0",
       "description": "",
       "category": "",
-      "sha256": "1aa85afd2345182e20e0ce90b4ada33258dd7c151e6af2b3ac2dd1a941d5606d",
+      "sha256": "abc371c26f3134a80833f74f24f2c587c8980215ac707336aa9ee876ca63aa8f",
       "url": "plugins/shellclash.json"
     },
     {
