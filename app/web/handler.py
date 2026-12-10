@@ -603,7 +603,8 @@ class Handler(BaseHTTPRequestHandler):
             def _do_update():
                 K.app_apply_update(info)
 
-            _threading.Thread(target=_do_update, daemon=True).start()
+            import threading as _threading_u
+            _threading_u.Thread(target=_do_update, daemon=True).start()
         elif path == '/api/token/reset':
             if not self._is_local():
                 self._json({'ok': False, 'error': '重置访问密码只能在本机操作'})
