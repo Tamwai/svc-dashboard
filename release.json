@@ -1,6 +1,6 @@
 {
-  "version": "1.0.12",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.12/svc-dashboard.exe",
-  "sha256": "b63bef7750160c75f31930ecf4eecd43586bb9b568da732283e0f089655f3e79",
-  "notes": "修复安全网批处理变量转义（%%i），完整闭环终验"
+  "version": "1.0.13",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.13/svc-dashboard.exe",
+  "sha256": "63ce73e66ea7cb40337e3040045d616a74e1e9973263e35e8de6ad09dcc0cb8a",
+  "notes": "自更新链路最终实测发版（与 v1.0.12 代码一致）：首次由修复后的安全网护航的完整闭环"
 }
