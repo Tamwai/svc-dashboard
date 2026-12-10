@@ -953,10 +953,9 @@ def app_apply_update(info):
         # 且彼时杀软首次扫描早已完成。
         try:
             net_path = str(K.ROOT / 'config' / 'safety-net.cmd')
-            probe = '127.0.0.1' if host in ('', '0.0.0.0', '::') else host
             net = (
                 '@echo off\r\n'
-                'for /L %%i in (1,1,20) do (\r\n'
+                'for /L %%%%i in (1,1,20) do (\r\n'
                 '  ping -n 31 127.0.0.1 >nul\r\n'
                 '  netstat -ano -p TCP | findstr /C:":%d " | findstr /C:"LISTENING" >nul\r\n'
                 '  if errorlevel 1 start "" "%s"\r\n'
