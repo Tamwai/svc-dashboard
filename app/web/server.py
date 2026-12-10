@@ -112,12 +112,19 @@ def main():
     # 冻结自更新重启：等待旧进程释放端口；顺带清理上次更新遗留的 .old
     relaunch = K.os.environ.get('SVC_FROZEN_RELAUNCH') == '1'
     if getattr(K.sys, 'frozen', False):
-        try:
-            _stale = K.sys.executable + '.old'
-            if K.os.path.exists(_stale):
-                K.os.remove(_stale)
-        except Exception as exc:
-            K._log_exc('stale_old_cleanup', exc)
+        def _cleanup_old():
+            try:
+                _stale = K.sys.executable + '.old'
+                if K.os.path.exists(_stale):
+                    K.os.remove(_stale)
+                    return
+            except Exception:
+                # 旧进程可能尚未退出（更新竞态），稍后重试
+                pass
+            _t = K.threading.Timer(10.0, _cleanup_old)
+            _t.daemon = True
+            _t.start()
+        _cleanup_old()
     s = K.load_settings()
     K.ensure_config_v3()
     s = K.load_settings()
