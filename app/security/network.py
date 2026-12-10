@@ -11,7 +11,9 @@ from app.constants import _PRUNE_BATCH  # noqa: F401
 from app import kernel as K  # noqa: F401
 
 # <<<SEGMENT:S006|724-732>>>
-LOCAL_DATA_ENDPOINTS = frozenset({('127.0.0.1', 8384), ('localhost', 8384), ('::1', 8384), ('127.0.0.1', 19099), ('localhost', 19099), ('::1', 19099)})
+# 内置放行的本机服务端点（Syncthing 8384 / VNT 19099 / Clash 兼容面板外部控制器 9999）：
+# 插件 http 步骤访问这些回环端点无需再手动加白名单。
+LOCAL_DATA_ENDPOINTS = frozenset({('127.0.0.1', 8384), ('localhost', 8384), ('::1', 8384), ('127.0.0.1', 19099), ('localhost', 19099), ('::1', 19099), ('127.0.0.1', 9999), ('localhost', 9999), ('::1', 9999)})
 _DECLARED_EPS_CACHE = {'mtime': None, 'value': frozenset()}
 _DNS_CACHE = {}
 _DNS_TTL = 30.0

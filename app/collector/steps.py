@@ -448,7 +448,13 @@ def eval_step(step, ctx):
     if typ == 'http':
         raw_url = step.get('url', '')
         candidates = raw_url if isinstance(raw_url, list) else [raw_url]
-        headers = interp(step.get('headers', {}), ctx)
+        try:
+            headers = interp(step.get('headers', {}), ctx)
+        except Exception as exc:
+            # 依赖步骤（如 key/token）失败时不再让整个步骤报 E-TypeError，
+            # 降级为无认证头继续，让真正的服务/网络错误浮出来。
+            K._log_exc('eval_step:headers', exc)
+            headers = {}
         if not isinstance(headers, dict):
             headers = {}
         method = str(step.get('method') or 'GET').upper()
@@ -464,9 +470,13 @@ def eval_step(step, ctx):
         spec = dict(step)
         if not spec.get('parse'):
             spec['parse'] = 'text' if spec.get('regex') else 'json'
-        last = {'_error': '未配置 url'}
+        last = {'_error': '未配置 url（依赖的步骤或变量不可用）'}
         for item in candidates:
-            url = str(interp(item, ctx) or '')
+            try:
+                url = str(interp(item, ctx) or '')
+            except Exception as exc:
+                K._log_exc('eval_step:url', exc)
+                url = ''
             if not url:
                 continue
             started = K.time.monotonic()
@@ -553,7 +563,7 @@ def _resolve_query_step(step, ctx):
         return (step, ctx, None, step.get('cache'), None)
     query = (K.load_queries().get('queries') or {}).get(qid)
     if not isinstance(query, dict):
-        return (None, ctx, None, 0, {'_error': '查询不存在: %s' % qid})
+        return (None, ctx, None, 0, {'_error': '查询未配置: %s（到「看板配置 → 查询」新建该查询，或重新安装插件）' % qid})
     params = {}
     for name, expr in (step.get('params') or {}).items():
         try:

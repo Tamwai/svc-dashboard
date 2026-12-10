@@ -3,9 +3,11 @@
   "steps": [
     {
       "id": "key",
-      "cache": 86400,
-      "queryId": "syncthing.key.2.env",
-      "params": {}
+      "type": "command",
+      "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; Write-Output $env:SVC_SYNCTHING_APIKEY",
+      "parse": "text",
+      "regex": "^\\s*(\\S+)\\s*$",
+      "cache": 86400
     },
     {
       "id": "status",
@@ -175,7 +177,7 @@
     }
   ],
   "full": false,
-  "version": "1.2.0",
+  "version": "1.1.1",
   "source": "https://raw.githubusercontent.com/Tamwai/svc-dashboard/main/registry/plugins/syncthing.json",
   "id": "syncthing",
   "enabled": true,

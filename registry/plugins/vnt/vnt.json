@@ -3,9 +3,11 @@
   "steps": [
     {
       "id": "token",
-      "cache": 86400,
-      "queryId": "vnt.token.env",
-      "params": {}
+      "type": "command",
+      "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; Write-Output $env:SVC_VNT_TOKEN",
+      "parse": "text",
+      "regex": "^\\s*(\\S+)\\s*$",
+      "cache": 86400
     },
     {
       "id": "inst",
@@ -145,7 +147,7 @@
     ],
     "show": true
   },
-  "version": "1.1.0",
+  "version": "1.1.1",
   "source": "https://raw.githubusercontent.com/Tamwai/svc-dashboard/main/registry/plugins/vnt/plugin.json",
   "id": "vnt",
   "full": false,

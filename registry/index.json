@@ -1,6 +1,6 @@
 {
   "name": "svc-dashboard local registry",
-  "generatedAt": "2026-12-05 06:36:53",
+  "generatedAt": "2026-12-10 17:45:00",
   "plugins": [
     {
       "id": "cpu_panel",
@@ -149,17 +149,17 @@
       "version": "1.1.0",
       "description": "",
       "category": "",
-      "sha256": "54830ac2d1223d6da3c6f0f5c078e1a9bef48876392c0a7344c3547ed5a9c9ce",
+      "sha256": "2ee20df169e2dbdca3594616cd22b6c84a87ca5125e282cea70882723e7a888b",
       "url": "plugins/rustdesk.json"
     },
     {
       "id": "shellclash",
       "file": "shellclash.json",
-      "name": "ShellClash (mihomo)",
+      "name": "Clash 面板 (mihomo)",
       "version": "1.1.0",
       "description": "",
       "category": "",
-      "sha256": "95873e89e075a7a58cf02af7af448f8154b9b5558168ca31fff34beb5528a32c",
+      "sha256": "1aa85afd2345182e20e0ce90b4ada33258dd7c151e6af2b3ac2dd1a941d5606d",
       "url": "plugins/shellclash.json"
     },
     {
@@ -169,7 +169,7 @@
       "version": "1.2.0",
       "description": "",
       "category": "",
-      "sha256": "e338b2b64db5f9415ba2138a6e48d7164871c04200acff222b03697deaab63f1",
+      "sha256": "1856b71c2fd39dd9e36d7cf622c5350b879ffc9892e4b48a869aa3b9f409d9c3",
       "url": "plugins/syncthing.json"
     },
     {
@@ -209,7 +209,7 @@
       "version": "1.1.0",
       "description": "",
       "category": "",
-      "sha256": "396c7456eb141871f41318a2088ba5cc197066987cf6a7865042244373339552",
+      "sha256": "790dbd325249b9477faf851b2149478341e62e8027f6716e43bb96ae5e8dc705",
       "url": "plugins/vnt/vnt.json"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "name": "ShellClash (mihomo)",
+  "name": "Clash 面板 (mihomo)",
   "steps": [
     {
       "id": "ver",
@@ -47,7 +47,7 @@
       "format": "count"
     }
   ],
-  "version": "1.1.0",
+  "version": "1.1.1",
   "source": "",
   "id": "shellclash",
   "enabled": true,
@@ -64,7 +64,7 @@
       "type": "text",
       "default": "http://127.0.0.1:9999",
       "placeholder": "如 http://192.168.1.1:9999",
-      "hint": "ShellClash / mihomo 的 HTTP API 地址，按实际设备填写"
+      "hint": "Clash/mihomo 兼容外部控制器地址（ShellClash、OpenClash、Clash Verge 等通用），按实际填写"
     }
   ]
 }
