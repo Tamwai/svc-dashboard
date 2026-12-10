@@ -1,6 +1,6 @@
 {
-  "version": "1.0.17",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.17/svc-dashboard.exe",
-  "sha256": "4926254bb4d1fd933098e81c9bfb75c05cb114d3c561b0f68aa6dc82b1c267fe",
-  "notes": "自更新链路终验发版（与 v1.0.16 代码一致）：验证编排线程重启架构的完整闭环"
+  "version": "1.0.18",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.18/svc-dashboard.exe",
+  "sha256": "7648619bdd7abc2e4ec5b38036603c4d68560ab4cbc3c0dd85cee7671ba36006",
+  "notes": "修复编排线程传参（server 实例），v1.0.17 的 NameError 修复"
 }

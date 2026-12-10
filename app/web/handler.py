@@ -601,7 +601,7 @@ class Handler(BaseHTTPRequestHandler):
                 K._log_exc('update_flush', exc)
 
             def _do_update():
-                K.app_apply_update(info)
+                K.app_apply_update(info, self.server)
 
             import threading as _threading_u
             _threading_u.Thread(target=_do_update, daemon=True).start()
@@ -860,7 +860,7 @@ def _update_dl_host_ok(url):
     return any(host == d or host.endswith('.' + d) for d in _APP_UPDATE_DL_SUFFIX)
 
 
-def app_apply_update(info):
+def app_apply_update(info, server=None):
     """下载新 exe → sha256 校验 → 旧 exe 改名 .old（回滚备份）→ 落新 exe → 分离重启。"""
     try:
         url = str(info.get('url') or '')
@@ -902,7 +902,7 @@ def app_apply_update(info):
             target=K._frozen_relaunch_orchestrate,
             args=(str(K.load_settings().get('host') or '127.0.0.1'),
                   int(K.load_settings().get('port') or 8777),
-                  exe, str(info.get('latest') or ''), self.server))
+                  exe, str(info.get('latest') or ''), server))
         _t.start()
     except Exception as exc:
         K._log_exc('app_apply_update', exc)
