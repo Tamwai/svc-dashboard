@@ -1,6 +1,6 @@
 {
-  "version": "1.0.3",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.3/svc-dashboard.exe",
-  "sha256": "9dc7dd3d26d0c2295802c80d888bcd164add1070f8a510a9def7eb8080fbdb65",
-  "notes": "自更新重启看门狗兜底：新 exe 被杀软首次执行拦截时由看门狗自动接管服务；v1.0.2 全部开箱修复"
+  "version": "1.0.4",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.4/svc-dashboard.exe",
+  "sha256": "98a5b9768b781035b6229c82be0c6f577f10a27678bb62b9e303dd4a4e8293a1",
+  "notes": "自更新重启加固：验证式重启+失败自动重试、Job Object 逃逸、explorer 兜底拉起、relaunch.log 诊断日志"
 }

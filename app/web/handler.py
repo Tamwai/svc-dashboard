@@ -524,20 +524,19 @@ class Handler(BaseHTTPRequestHandler):
                     _dn = open(_os.devnull, 'r+b')
                     if getattr(_sys, 'frozen', False):
                         # 冻结模式：无启动链脚本，直接分离拉起新 exe，由其等待端口释放。
-                        # 同时拉一个看门狗兜底：新 exe 刚落盘时可能被杀软首次执行拦截而
-                        # 静默死亡，看门狗轮询端口，主进程没接管成功时由它接管服务。
+                        # 逃逸 Job Object（防旧进程退出时连坐新进程），失败回退普通创建。
                         _froot = _os.path.dirname(_os.path.abspath(_sys.executable))
                         _fenv = dict(_os.environ)
                         _fenv['SVC_FROZEN_RELAUNCH'] = '1'
-                        _subprocess.Popen([_sys.executable], cwd=_froot,
-                                          stdin=_dn, stdout=_dn, stderr=_dn,
-                                          creationflags=_flags, close_fds=True, env=_fenv)
-                        _wenv = dict(_os.environ)
-                        _wenv['SVC_FROZEN_RELAUNCH'] = ''
-                        _wenv['SVC_FROZEN_WATCHDOG'] = '1'
-                        _subprocess.Popen([_sys.executable], cwd=_froot,
-                                          stdin=_dn, stdout=_dn, stderr=_dn,
-                                          creationflags=_flags, close_fds=True, env=_wenv)
+                        _fenv.pop('_MEIPASS2', None)
+                        for _f in (_flags | 0x01000000, _flags):
+                            try:
+                                _subprocess.Popen([_sys.executable], cwd=_froot,
+                                                  stdin=_dn, stdout=_dn, stderr=_dn,
+                                                  creationflags=_f, close_fds=True, env=_fenv)
+                                break
+                            except OSError:
+                                continue
                         _time.sleep(1.0)
                         _os._exit(0)
                     from app import constants as _const
@@ -904,19 +903,55 @@ def app_apply_update(info):
         flags = (0x08000000 | 0x00000200) if K.os.name == 'nt' else 0
         env = dict(K.os.environ)
         env['SVC_FROZEN_RELAUNCH'] = '1'
-        dn = open(K.os.devnull, 'r+b')
-        K.subprocess.Popen([exe], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
-                           creationflags=flags, close_fds=True, env=env)
+        # PyInstaller onefile 父进程会给 python 子进程设 _MEIPASS2；原样传给新 exe
+        # 会让它误入「已解包子阶段」分支，必须剥掉，让新 exe 正常解包自己。
+        env.pop('_MEIPASS2', None)
+        # 子进程输出落盘：万一重启失败，config/relaunch.log 里有真实原因。
+        diag = open(str(K.ROOT / 'config' / 'relaunch.log'), 'ab')
+        # 逃逸 PyInstaller 的 Job Object（KILL_ON_JOB_CLOSE 会在旧进程退出时
+        # 连带杀掉继承 job 的新进程）；job 不允许逃逸时回退普通创建。
+        spawned_pid = 0
+        for f in (flags | 0x01000000, flags):
+            try:
+                p = K.subprocess.Popen([exe], cwd=str(K.ROOT), stdin=diag, stdout=diag, stderr=diag,
+                                       creationflags=f, close_fds=True, env=env)
+                spawned_pid = p.pid
+                break
+            except OSError:
+                continue
         # 看门狗兜底：新 exe 刚落盘可能被杀软首次执行拦截而静默死亡；
         # 看门狗轮询端口，主进程 2 分钟内没接管成功时由它接管服务。
         # （新 exe 的 main() 收到 SVC_FROZEN_WATCHDOG=1 后轮询端口最长 120 秒）
         wenv = dict(K.os.environ)
         wenv['SVC_FROZEN_RELAUNCH'] = ''
         wenv['SVC_FROZEN_WATCHDOG'] = '1'
-        K.subprocess.Popen([exe], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
-                           creationflags=flags, close_fds=True, env=wenv)
-        K.LOGGER.info('app update applied: v%s (%d bytes)', info.get('latest'), len(data))
-        K.time.sleep(1.0)
+        wenv.pop('_MEIPASS2', None)
+        for f in (flags | 0x01000000, flags):
+            try:
+                K.subprocess.Popen([exe], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
+                                   creationflags=f, close_fds=True, env=wenv)
+                break
+            except OSError:
+                continue
+        K.LOGGER.info('app update applied: v%s (%d bytes, relaunch pid %s)', info.get('latest'), len(data), spawned_pid)
+        # 验证式重启：等新进程真正接管端口再退场；失败则经 explorer.exe 再拉一次
+        # （explorer 在本进程的 job 之外，启动的新进程不受 KILL_ON_JOB_CLOSE 连坐）。
+        host = str(K.load_settings().get('host') or '127.0.0.1')
+        if host in ('', '0.0.0.0', '::'):
+            host = '127.0.0.1'
+        port = int(K.load_settings().get('port') or 8777)
+        came_up = False
+        for _ in range(40):
+            K.time.sleep(0.5)
+            try:
+                K.urllib.request.urlopen('http://%s:%d/api/status' % (host, port), timeout=1.5).read(16)
+                came_up = True
+                break
+            except Exception:
+                continue
+        if not came_up:
+            K.LOGGER.warning('app update relaunch not up in 20s, retry via explorer.exe')
+            K.subprocess.Popen(['explorer.exe', exe])
         K.os._exit(0)
     except Exception as exc:
         K._log_exc('app_apply_update', exc)
