@@ -935,18 +935,30 @@ def app_apply_update(info):
             except OSError:
                 continue
         K.LOGGER.info('app update applied: v%s (%d bytes, relaunch pid %s)', info.get('latest'), len(data), spawned_pid)
-        # 验证式重启：等新进程真正接管端口且版本号切到位再退场；失败则经
-        # explorer.exe 再拉一次（explorer 在本进程的 job 之外，新进程不受
-        # KILL_ON_JOB_CLOSE 连坐）。注意不能只探端口：旧进程自己就占着端口，
-        # 会立刻探通并提前退场。
+        # 验证式重启：旧进程轮询 /api/status 的版本号（最长 90 秒）确认切换后退场。
+        # 全新落盘的 exe 可能被杀软首次执行拦截（静默死亡），所以分四层保障：
+        #   L1 直拉新 exe（RELAUNCH，等端口释放即接管）
+        #   L2 看门狗新 exe（WATCHDOG，轮询端口 120 秒）
+        #   L3 旧进程 90 秒未验证通过 → 经 explorer.exe 拉起（job 之外）后退场释放端口
+        #   L4 cmd 延时安全网（240 秒后 start 启动 exe；cmd 是系统进程，不受本
+        #      程序 job 连坐，且彼时杀软首次扫描早已完成）
         host = str(K.load_settings().get('host') or '127.0.0.1')
         if host in ('', '0.0.0.0', '::'):
             host = '127.0.0.1'
         port = int(K.load_settings().get('port') or 8777)
         latest = str(info.get('latest') or '')
+        # L4：cmd 延时安全网（先挂上，普通情况下届时端口已占用、自动退出无副作用）
+        try:
+            net_cmd = 'ping -n 241 127.0.0.1 >nul & start "" "%s"' % exe
+            K.subprocess.Popen(['cmd', '/c', net_cmd], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
+                               creationflags=flags, close_fds=True,
+                               env={k: v for k, v in K.os.environ.items() if k != '_MEIPASS2'})
+            K.LOGGER.info('app update: delayed cmd safety net armed (240s)')
+        except Exception as exc:
+            K._log_exc('app_update_safety_net', exc)
         came_up = False
-        for _ in range(60):
-            K.time.sleep(0.5)
+        deadline = K.time.time() + 90
+        while K.time.time() < deadline:
             try:
                 d = K.json.loads(K.urllib.request.urlopen(
                     'http://%s:%d/api/status' % (host, port), timeout=1.5).read(256).decode('utf-8'))
@@ -954,10 +966,16 @@ def app_apply_update(info):
                     came_up = True
                     break
             except Exception:
-                continue
+                pass
+            K.time.sleep(2.0)
         if not came_up:
-            K.LOGGER.warning('app update relaunch not verified in 30s, retry via explorer.exe')
-            K.subprocess.Popen(['explorer.exe', exe])
+            K.LOGGER.warning('app update relaunch not verified in 90s, fallback via explorer.exe then exit')
+            try:
+                K.subprocess.Popen(['explorer.exe', exe])
+            except Exception as exc:
+                K._log_exc('app_update_explorer', exc)
+        else:
+            K.LOGGER.info('app update relaunch verified: v%s serving', latest)
         K.os._exit(0)
     except Exception as exc:
         K._log_exc('app_apply_update', exc)

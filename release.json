@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.7/svc-dashboard.exe",
-  "sha256": "b24476c8012a914d1f061c0a71fd0f93fafa9f216dc6e192e999942228666da4",
-  "notes": "自更新链路终验发版（与 v1.0.6 代码一致）：验证自动更新完整闭环"
+  "version": "1.0.8",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.8/svc-dashboard.exe",
+  "sha256": "fd25b3e0445135e20961562c062b923b60625d5ca002517def332b631a5913fe",
+  "notes": "自更新四层保障：直拉+看门狗+explorer 兜底+cmd 延时安全网，应对杀软对新落盘 exe 的首次执行拦截"
 }
