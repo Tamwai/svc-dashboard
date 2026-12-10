@@ -163,11 +163,24 @@ def main():
     if s.get('openBrowser', True) and '--no-browser' not in K.sys.argv:
         open_url = 'http://%s:%d/' % (urls[0][0], s['port'])
         K.threading.Timer(0.6, lambda: K.webbrowser.open(open_url)).start()
+    # 系统托盘常驻图标（Windows，可选）
+    if s.get('tray', True) and K.sys.platform == 'win32':
+        try:
+            from app.ui import tray as _tray
+            _tray.start(s['host'], s['port'], str(K.APP_VERSION),
+                        on_exit=lambda: K.os._exit(0))
+        except Exception as exc:
+            K._log_exc('tray_start', exc)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         print('\n已停止')
     finally:
+        try:
+            from app.ui import tray as _tray
+            _tray.stop()
+        except Exception:
+            pass
         server.shutdown()
         K.shutdown_collect_pool()
 # <<<END:S035>>>

@@ -247,7 +247,7 @@ def _auth_note(ip, ok):
         if len(times) >= K.AUTH_FAIL_MAX:
             rec['locked_until'] = now + K.AUTH_LOCK_SECONDS
             K.LOGGER.warning('auth locked ip=%s fails=%d seconds=%d', ip, len(times), K.AUTH_LOCK_SECONDS)
-_SETTINGS_TYPES = {'defaultWidth': int, 'masonryMinColWidth': int, 'lanAccess': bool, 'requireToken': bool, 'allowedHosts': list, 'requireSha256': bool, 'allowRemotePluginEdits': bool, 'allowLocalArbitraryCommands': bool, 'allowLanRestart': bool, 'instanceOrder': list}
+_SETTINGS_TYPES = {'defaultWidth': int, 'masonryMinColWidth': int, 'lanAccess': bool, 'requireToken': bool, 'allowedHosts': list, 'requireSha256': bool, 'allowRemotePluginEdits': bool, 'allowLocalArbitraryCommands': bool, 'allowLanRestart': bool, 'tray': bool, 'instanceOrder': list}
 
 def _validate_settings_patch(patch):
     """P2-11：配置补丁类型校验；返回错误文案，空串表示通过。"""

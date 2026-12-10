@@ -1,6 +1,6 @@
 {
-  "version": "1.0.20",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.20/svc-dashboard.exe",
-  "sha256": "d091b2178b87f45b701af972ebdd7c76f253a413fc4058c223be97dd942ef962",
-  "notes": "v1.0.20：健壮性改进——重启链路在 config 目录缺失时自动重建；_defs.json 补尾部换行"
+  "version": "1.0.21",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.21/svc-dashboard.exe",
+  "sha256": "01c5ad61455b2b78119dbed5675af447439f0730dac914aeddb1d984e9c0baee",
+  "notes": "v1.0.21：新增 Windows 系统托盘常驻图标（ctypes Shell_NotifyIcon，零第三方依赖）；右键菜单：打开看板/检查更新/重启服务/退出；默认开启"
 }
