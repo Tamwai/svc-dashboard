@@ -1,0 +1,16 @@
+{
+  "name": "HTTP Example",
+  "vars": null,
+  "steps": [
+    {
+      "id": "api",
+      "type": "http",
+      "url": "http://127.0.0.1:9999/version",
+      "method": "GET",
+      "parse": "json",
+      "timeout": 5,
+      "cache": 10
+    }
+  ],
+  "version": "1.0.1"
+}

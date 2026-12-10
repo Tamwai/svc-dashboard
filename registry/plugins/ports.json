@@ -1,0 +1,83 @@
+{
+  "name": "关键端口",
+  "layout": "inline",
+  "steps": [
+    {
+      "id": "ports",
+      "type": "command",
+      "cmd": "$list=@('{{vars.ports}}' -split ',' | ForEach-Object {[int]$_.Trim()}); $lp=@(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort); $rows=foreach($p in $list){ $on=if($lp -contains $p){1}else{0}; [pscustomobject]@{port=$p;listen=$on;state=@('未监听','监听中')[$on]} }; $down=@($rows | Where-Object { $_.listen -eq 0 } | ForEach-Object { $_.port }); $missing=if($down.Count){'未监听端口：'+($down -join '、')}else{'全部端口监听正常'}; [pscustomobject]@{rows=@($rows);up=@($rows|Where-Object {$_.listen -eq 1}).Count;down=$down.Count;missing=$missing}|ConvertTo-Json -Compress -Depth 4",
+      "parse": "json",
+      "cache": 10
+    }
+  ],
+  "online": {
+    "from": "ports.rows",
+    "allPath": "listen",
+    "equals": 1
+  },
+  "fields": [
+    {
+      "label": "监听中",
+      "from": "ports.up",
+      "dot": true,
+      "tones": {
+        "0": 2
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "未监听",
+      "from": "ports.down",
+      "dot": true,
+      "threshold": {
+        "bad": 1
+      },
+      "format": "text",
+      "show": true
+    }
+  ],
+  "table": {
+    "from": "ports.rows",
+    "columns": [
+      {
+        "label": "端口",
+        "format": "text",
+        "show": true,
+        "path": "port"
+      },
+      {
+        "label": "状态",
+        "format": "text",
+        "show": true,
+        "path": "state",
+        "dot": true
+      }
+    ],
+    "show": true
+  },
+  "subline": [
+    "ports.missing"
+  ],
+  "version": "1.1.0",
+  "source": "",
+  "id": "ports",
+  "full": false,
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "ports": "80,443,3389,8384"
+  },
+  "inputs": [
+    {
+      "key": "ports",
+      "label": "检查端口",
+      "type": "text",
+      "default": "80,443,3389,8384",
+      "placeholder": "逗号分隔，如 80,443,3389",
+      "hint": "要检查的端口列表，逗号分隔；按实际需要增删"
+    }
+  ]
+}

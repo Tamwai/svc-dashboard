@@ -1,0 +1,3 @@
+# JSON 统一 LF：GitHub raw 提供的内容必须与 index.json 的 sha256 一致
+*.json text eol=lf
+*.md text eol=lf

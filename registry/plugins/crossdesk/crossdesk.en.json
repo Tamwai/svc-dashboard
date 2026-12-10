@@ -1,0 +1,34 @@
+{
+  "name": "CrossDesk Remote Control",
+  "inputs": [
+    {
+      "key": "crossdeskExe",
+      "label": "CrossDesk.exe 路径",
+      "type": "text",
+      "default": "",
+      "placeholder": "留空自动探测；如 C:\\Program Files (x86)\\CrossDesk\\CrossDesk.exe",
+      "hint": "按实际安装位置填写；留空则自动探测"
+    }
+  ],
+  "vars": {
+    "crossdeskExe": ""
+  },
+  "steps": [
+    {
+      "id": "svc",
+      "type": "service",
+      "services": [
+        "CrossDeskService"
+      ],
+      "cache": 5
+    },
+    {
+      "id": "ver",
+      "type": "command",
+      "cmd": "$exe=('{{vars.crossdeskExe}}'); if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $c=Get-Command CrossDesk.exe -ErrorAction SilentlyContinue; if($c -and $c.Source){$exe=$c.Source} }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $h=@((Join-Path ${env:ProgramFiles(x86)} 'CrossDesk\\CrossDesk.exe'),(Join-Path $env:ProgramFiles 'CrossDesk\\CrossDesk.exe')); foreach($p in $h){ if($p -and (Test-Path -LiteralPath $p)){$exe=$p;break} } }; if(-not $exe){$exe='C:\\Program Files (x86)\\CrossDesk\\CrossDesk.exe'}; $v=(Get-Item -LiteralPath $exe).VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+      "parse": "text",
+      "cache": 86400
+    }
+  ],
+  "version": "1.1.0"
+}

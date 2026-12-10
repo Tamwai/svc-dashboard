@@ -1,0 +1,57 @@
+{
+  "name": "远程桌面",
+  "steps": [
+    {
+      "id": "svc",
+      "type": "service",
+      "services": [
+        "{{vars.serviceName}}"
+      ],
+      "cache": 5
+    }
+  ],
+  "online": {
+    "from": "svc.rows.0.status",
+    "equals": "Running"
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    },
+    {
+      "label": "PID",
+      "from": "svc.rows.0.pid"
+    },
+    {
+      "label": "内存",
+      "from": "svc.rows.0.memMB",
+      "format": "mb"
+    },
+    {
+      "label": "启动",
+      "from": "svc.rows.0.startType"
+    }
+  ],
+  "version": "1.1.0",
+  "source": "",
+  "id": "term_service",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "serviceName": "TermService"
+  },
+  "inputs": [
+    {
+      "key": "serviceName",
+      "label": "服务名",
+      "type": "text",
+      "default": "TermService",
+      "placeholder": "Windows 服务名，如 TermService；按实际填写",
+      "hint": "Windows 服务名，如 TermService；按实际填写"
+    }
+  ]
+}

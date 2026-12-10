@@ -1,0 +1,32 @@
+{
+  "name": "公网 IP",
+  "steps": [
+    {
+      "id": "ip",
+      "type": "http",
+      "url": [
+        "https://api.ipify.org?format=json",
+        "https://ipinfo.io/json"
+      ],
+      "parse": "json",
+      "cache": 600
+    }
+  ],
+  "online": {
+    "from": "ip.ip",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "公网 IP",
+      "from": "ip.ip"
+    }
+  ],
+  "version": "1.0.0",
+  "source": "https://raw.githubusercontent.com/Tamwai/svc-dashboard/main/registry/plugins/public_ip/plugin.json",
+  "id": "public_ip",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

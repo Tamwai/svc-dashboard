@@ -1,0 +1,126 @@
+{
+  "name": "Windows 服务",
+  "full": true,
+  "steps": [
+    {
+      "id": "svc",
+      "type": "service",
+      "services": "{{vars.services}}",
+      "cache": 5
+    }
+  ],
+  "online": {
+    "from": "svc.rows",
+    "allPath": "status",
+    "equals": "Running"
+  },
+  "fields": [
+    {
+      "label": "运行中",
+      "from": "svc.rows",
+      "format": "count"
+    },
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    }
+  ],
+  "table": {
+    "from": "svc.rows",
+    "columns": [
+      {
+        "label": "服务",
+        "path": "display",
+        "dot": true
+      },
+      {
+        "label": "状态",
+        "path": "status",
+        "format": "service"
+      },
+      {
+        "label": "启动",
+        "path": "startType"
+      },
+      {
+        "label": "PID",
+        "path": "pid",
+        "num": true
+      },
+      {
+        "label": "内存",
+        "path": "memMB",
+        "format": "mb",
+        "num": true
+      },
+      {
+        "label": "CPU",
+        "path": "cpuPct",
+        "format": "pct",
+        "num": true
+      }
+    ]
+  },
+  "version": "1.1.0",
+  "source": "https://raw.githubusercontent.com/Tamwai/svc-dashboard/main/registry/plugins/windows_services/plugin.json",
+  "id": "windows_services",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "services": [
+      {
+        "name": "CrossDeskService",
+        "label": "CrossDesk 远程控制"
+      },
+      {
+        "name": "TermService",
+        "label": "远程桌面"
+      },
+      {
+        "name": "RustDesk",
+        "label": "RustDesk 远程控制"
+      },
+      {
+        "name": "Tailscale",
+        "label": "Tailscale VPN"
+      },
+      {
+        "name": "VntWeb",
+        "label": "VNT 组网服务"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "key": "services",
+      "label": "监控服务",
+      "type": "json",
+      "default": [
+        {
+          "name": "CrossDeskService",
+          "label": "CrossDesk 远程控制"
+        },
+        {
+          "name": "TermService",
+          "label": "远程桌面"
+        },
+        {
+          "name": "RustDesk",
+          "label": "RustDesk 远程控制"
+        },
+        {
+          "name": "Tailscale",
+          "label": "Tailscale VPN"
+        },
+        {
+          "name": "VntWeb",
+          "label": "VNT 组网服务"
+        }
+      ],
+      "hint": "JSON 数组，每项含 name 与可选 label；按实际机器上的服务名增删"
+    }
+  ]
+}

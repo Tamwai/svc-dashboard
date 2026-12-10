@@ -1,0 +1,121 @@
+{
+  "name": "Tailscale",
+  "steps": [
+    {
+      "id": "cli",
+      "type": "command",
+      "cmd": "$exe=('{{vars.tailscaleExe}}'); if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $c=Get-Command tailscale.exe -ErrorAction SilentlyContinue; if($c -and $c.Source){$exe=$c.Source} }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $h=@((Join-Path $env:ProgramFiles 'Tailscale\\tailscale.exe'),(Join-Path ${env:ProgramFiles(x86)} 'Tailscale\\tailscale.exe')); foreach($p in $h){ if($p -and (Test-Path -LiteralPath $p)){$exe=$p;break} } }; if(-not $exe){$exe='C:\\Program Files\\Tailscale\\tailscale.exe'}; $d=& $exe status --json 2>$null|ConvertFrom-Json; $mk={param($n,$ips,$on,$os)[pscustomobject]@{name=$n;ip=[string](@($ips|Where-Object{$_ -like '100.*'}|Select-Object -First 1) -join '');online=[bool]$on;os=$os}}; $peers=@($d.Self|ForEach-Object{& $mk $_.HostName $_.TailscaleIPs $_.Online $_.OS}) + @($d.Peer.PSObject.Properties|ForEach-Object{& $mk $_.Value.HostName $_.Value.TailscaleIPs $_.Value.Online $_.Value.OS}); $uid=[string]$d.Self.UserID; $acct=($d.User.PSObject.Properties|Where-Object{$_.Name -eq $uid}|Select-Object -First 1).Value.LoginName; [pscustomobject]@{BackendState=$d.BackendState;TailscaleIPs=@($d.TailscaleIPs);User=$d.User;Self=$d.Self;Peers=$peers;LoginName=$acct}|ConvertTo-Json -Depth 8 -Compress",
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "ver",
+      "type": "command",
+      "cmd": "$exe=('{{vars.tailscaleExe}}'); if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $c=Get-Command tailscaled.exe -ErrorAction SilentlyContinue; if($c -and $c.Source){$exe=$c.Source} }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $h=@((Join-Path $env:ProgramFiles 'Tailscale\\tailscaled.exe'),(Join-Path ${env:ProgramFiles(x86)} 'Tailscale\\tailscaled.exe')); foreach($p in $h){ if($p -and (Test-Path -LiteralPath $p)){$exe=$p;break} } }; if(-not $exe){$exe='C:\\Program Files\\Tailscale\\tailscaled.exe'}; $v=(Get-Item -LiteralPath $exe).VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+      "parse": "text",
+      "cache": 86400
+    },
+    {
+      "id": "peertab",
+      "type": "foreach",
+      "from": "cli.Peers",
+      "as": "p",
+      "step": {
+        "id": "one",
+        "type": "command",
+        "cmd": "echo ok",
+        "cache": 86400
+      },
+      "collect": {
+        "name": "{{p.name}}",
+        "ip": "{{p.ip}}",
+        "online": "{{p.online}}",
+        "os": "{{p.os}}"
+      },
+      "cache": 30
+    },
+    {
+      "id": "onlineNames",
+      "type": "command",
+      "cmd": "$exe=('{{vars.tailscaleExe}}'); if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $c=Get-Command tailscale.exe -ErrorAction SilentlyContinue; if($c -and $c.Source){$exe=$c.Source} }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $h=@((Join-Path $env:ProgramFiles 'Tailscale\\tailscale.exe'),(Join-Path ${env:ProgramFiles(x86)} 'Tailscale\\tailscale.exe')); foreach($p in $h){ if($p -and (Test-Path -LiteralPath $p)){$exe=$p;break} } }; if(-not $exe){$exe='C:\\Program Files\\Tailscale\\tailscale.exe'}; $d=& $exe status --json 2>$null|ConvertFrom-Json; (@($d.Self.HostName) + @($d.Peer.PSObject.Properties|Where-Object{$_.Value.Online}|ForEach-Object{$_.Value.HostName})) -join '、'",
+      "parse": "text",
+      "cache": 30
+    }
+  ],
+  "online": {
+    "from": "cli.BackendState",
+    "equals": "Running"
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    },
+    {
+      "label": "VPN IP",
+      "from": "cli.TailscaleIPs.0"
+    },
+    {
+      "label": "账号",
+      "from": "cli.LoginName",
+      "mask": "email"
+    },
+    {
+      "label": "在线名单",
+      "from": "onlineNames._text"
+    },
+    {
+      "label": "版本",
+      "from": "ver._text"
+    }
+  ],
+  "table": {
+    "from": "peertab.rows",
+    "show": true,
+    "columns": [
+      {
+        "label": "设备",
+        "path": "name",
+        "show": true
+      },
+      {
+        "label": "IP",
+        "path": "ip",
+        "show": true
+      },
+      {
+        "label": "在线",
+        "path": "online",
+        "format": "bool",
+        "dot": true,
+        "show": true
+      },
+      {
+        "label": "系统",
+        "path": "os",
+        "show": true
+      }
+    ]
+  },
+  "version": "1.1.0",
+  "source": "https://raw.githubusercontent.com/Tamwai/svc-dashboard/main/registry/plugins/tailscale.json",
+  "id": "tailscale",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "tailscaleExe": ""
+  },
+  "inputs": [
+    {
+      "key": "tailscaleExe",
+      "label": "tailscale.exe 路径",
+      "type": "text",
+      "default": "",
+      "placeholder": "留空自动探测；如 C:\\Program Files\\Tailscale\\tailscale.exe",
+      "hint": "按实际安装位置填写；留空则自动从 PATH 与常见目录探测"
+    }
+  ]
+}

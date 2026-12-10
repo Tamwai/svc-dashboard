@@ -1,0 +1,206 @@
+{
+  "name": "Syncthing",
+  "steps": [
+    {
+      "id": "key",
+      "cache": 86400,
+      "queryId": "syncthing.key.2.env",
+      "params": {}
+    },
+    {
+      "id": "status",
+      "type": "http",
+      "url": "http://{{vars.syncthingHost}}:{{vars.syncthingHostPort}}/rest/system/status",
+      "headers": {
+        "X-API-Key": "{{key._match}}"
+      },
+      "parse": "json",
+      "cache": 10
+    },
+    {
+      "id": "version",
+      "type": "http",
+      "url": "http://{{vars.syncthingHost}}:{{vars.syncthingHostPort}}/rest/system/version",
+      "headers": {
+        "X-API-Key": "{{key._match}}"
+      },
+      "parse": "json",
+      "cache": 86400
+    },
+    {
+      "id": "conf",
+      "type": "http",
+      "url": "http://{{vars.syncthingHost}}:{{vars.syncthingHostPort}}/rest/system/config",
+      "headers": {
+        "X-API-Key": "{{key._match}}"
+      },
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "folders",
+      "type": "foreach",
+      "from": "conf.folders",
+      "as": "f",
+      "step": {
+        "id": "db",
+        "type": "http",
+        "url": "http://{{vars.syncthingHost}}:{{vars.syncthingHostPort}}/rest/db/status?folder={{f.id}}",
+        "headers": {
+          "X-API-Key": "{{key._match}}"
+        },
+        "parse": "json",
+        "cache": 10
+      },
+      "collect": {
+        "label": "{{f.label}}",
+        "state": "{{db.state}}",
+        "pct": "{{db.completion}}",
+        "paused": "{{f.paused}}"
+      }
+    },
+    {
+      "id": "devices",
+      "type": "command",
+      "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $h=@{'X-API-Key'='{{key._match}}'}; $d=Invoke-RestMethod -Uri 'http://{{vars.syncthingHost}}:{{vars.syncthingHostPort}}/rest/config/devices' -Headers $h; $c=Invoke-RestMethod -Uri 'http://{{vars.syncthingHost}}:{{vars.syncthingHostPort}}/rest/system/connections' -Headers $h; function FmtSize($b){ if($null -eq $b){ return '' }; if($b -ge 1GB){ return ('{0:N1} GB' -f ($b/1GB)) }; if($b -ge 1MB){ return ('{0:N1} MB' -f ($b/1MB)) }; if($b -ge 1KB){ return ('{0:N1} KB' -f ($b/1KB)) }; return ('{0} B' -f [int]$b) }; $rows=@(); foreach($x in @($d)){ $cid=[string]$x.deviceID; $cn=$null; if($null -ne $c.connections){ $cn=$c.connections.$cid }; $connected=$false; $addr=''; $down=$null; $up=$null; $paused=$false; if($null -ne $cn){ $connected=[bool]$cn.connected; $addr=[string]$cn.address; $paused=[bool]$cn.paused; $down=[double]$cn.inBytesTotal; $up=[double]$cn.outBytesTotal }; if($cid -eq '{{status.myID}}'){ $state='本机' } elseif($connected){ $state='在线' } elseif($paused -or [bool]$x.paused){ $state='已暂停' } else { $state='离线' }; $short=$cid; if($cid.Length -gt 7){ $short=$cid.Substring(0,7)+'…' }; $sync=''; if($null -ne $down){ $sync='↓'+(FmtSize $down)+' ↑'+(FmtSize $up) }; $rows += [pscustomobject]@{ device_name=[string]$x.name; device_id_short=$short; state=$state; address=$addr; synced=$sync } }; ConvertTo-Json -InputObject @($rows) -Compress -Depth 4",
+      "parse": "json",
+      "cache": 10
+    }
+  ],
+  "online": {
+    "from": "status._status",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online",
+      "show": true
+    },
+    {
+      "label": "版本",
+      "from": "version.version",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "运行",
+      "from": "status.uptime",
+      "format": "uptime",
+      "show": true
+    },
+    {
+      "label": "文件夹",
+      "from": "conf.folders",
+      "format": "count",
+      "show": true
+    }
+  ],
+  "tables": [
+    {
+      "title": "共享文件夹",
+      "from": "folders.rows",
+      "columns": [
+        {
+          "label": "共享文件夹",
+          "format": "text",
+          "show": true,
+          "path": "label"
+        },
+        {
+          "label": "状态",
+          "format": "text",
+          "show": true,
+          "path": "state"
+        },
+        {
+          "label": "进度",
+          "format": "pct",
+          "show": true,
+          "path": "pct"
+        }
+      ],
+      "show": true
+    },
+    {
+      "title": "设备",
+      "from": "devices.rows",
+      "compact": true,
+      "columns": [
+        {
+          "label": "设备",
+          "format": "text",
+          "show": true,
+          "path": "device_name",
+          "width": "26%"
+        },
+        {
+          "label": "设备 ID",
+          "format": "text",
+          "show": true,
+          "path": "device_id_short",
+          "width": "18%"
+        },
+        {
+          "label": "在线",
+          "format": "text",
+          "show": true,
+          "path": "state",
+          "dot": true,
+          "tones": {
+            "在线": 0,
+            "本机": 1,
+            "已暂停": 1,
+            "离线": 2
+          },
+          "width": "12%"
+        },
+        {
+          "label": "地址",
+          "format": "text",
+          "show": true,
+          "path": "address",
+          "width": "24%"
+        },
+        {
+          "label": "已同步",
+          "format": "text",
+          "show": true,
+          "path": "synced",
+          "width": "20%"
+        }
+      ],
+      "show": true
+    }
+  ],
+  "full": false,
+  "version": "1.2.0",
+  "source": "https://raw.githubusercontent.com/Tamwai/svc-dashboard/main/registry/plugins/syncthing.json",
+  "id": "syncthing",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "syncthingHost": "127.0.0.1",
+    "syncthingHostPort": 8384
+  },
+  "inputs": [
+    {
+      "key": "syncthingHost",
+      "label": "Syncthing 地址",
+      "type": "text",
+      "default": "127.0.0.1",
+      "placeholder": "如 127.0.0.1 或 192.168.1.10",
+      "hint": "Syncthing Web UI 所在主机"
+    },
+    {
+      "key": "syncthingHostPort",
+      "label": "Syncthing 地址端口",
+      "type": "number",
+      "default": 8384,
+      "hint": "服务监听端口，按实际填写"
+    }
+  ]
+}

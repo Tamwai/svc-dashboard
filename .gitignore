@@ -1,0 +1,47 @@
+# 运行时配置与实例数据（settings、插件、主题、实例、仓库地址、各类备份）
+config/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# 日志
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+*.orig
+*.rej
+*.swp
+*~
+Thumbs.db
+.DS_Store
+
+# 备份目录
+*_backups/
+backups/
+*.bak
+
+# 本地工具缓存
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/
+.trae/
+.workbuddy/
+
+# 内部方案文档（不对发布）
+docs/
+
+# 打包与发布产物
+build/
+dist/
+*.spec
+*.exe
+*.old

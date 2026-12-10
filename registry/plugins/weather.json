@@ -1,0 +1,293 @@
+{
+  "name": "天气",
+  "inputs": [
+    {
+      "key": "city",
+      "label": "城市",
+      "type": "text",
+      "default": "北京",
+      "placeholder": "如 北京 / Beijing"
+    },
+    {
+      "key": "lat",
+      "label": "纬度",
+      "type": "number",
+      "default": 39.9,
+      "step": 0.0001
+    },
+    {
+      "key": "lon",
+      "label": "经度",
+      "type": "number",
+      "default": 116.41,
+      "step": 0.0001
+    },
+    {
+      "key": "style",
+      "label": "显示形态",
+      "type": "select",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "标准"
+        },
+        {
+          "value": "temp",
+          "label": "仅温度"
+        },
+        {
+          "value": "emoji",
+          "label": "Emoji"
+        },
+        {
+          "value": "range",
+          "label": "温差"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "w",
+      "type": "command",
+      "cmd": "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $r=Invoke-RestMethod 'https://api.open-meteo.com/v1/forecast?latitude={{vars.lat}}&longitude={{vars.lon}}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=Asia/Shanghai' -TimeoutSec 8; $c=$r.current; $d=$r.daily; [pscustomobject]@{temp=$c.temperature_2m;feels=$c.apparent_temperature;humidity=$c.relative_humidity_2m;wind=$c.wind_speed_10m;code=[int]$c.weather_code;tmax=$d.temperature_2m_max[0];tmin=$d.temperature_2m_min[0];diff=[math]::Round($d.temperature_2m_max[0]-$d.temperature_2m_min[0],1)}|ConvertTo-Json -Compress",
+      "parse": "json",
+      "cache": 600
+    }
+  ],
+  "online": {
+    "from": "w.temp",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "城市",
+      "template": "{{vars.city ?? '未知'}}",
+      "from": "",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "显示",
+      "from": "display",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "天气",
+      "from": "desc_clean",
+      "dot": true,
+      "tones": {
+        "晴": 0,
+        "晴间多云": 0,
+        "多云": 0,
+        "阴": 1,
+        "雾": 1,
+        "毛毛雨": 1,
+        "小雨": 1,
+        "中雨": 1,
+        "大雨": 2,
+        "暴雨": 2,
+        "小雪": 1,
+        "中雪": 2,
+        "大雪": 2,
+        "雷阵雨": 2,
+        "雷暴": 2
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "气温",
+      "from": "w.temp",
+      "unit": "℃",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "温差",
+      "from": "w.diff",
+      "unit": "℃",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "体感湿度",
+      "parts": [
+        {
+          "from": "w.feels",
+          "format": "text",
+          "unit": "℃"
+        },
+        {
+          "text": "·"
+        },
+        {
+          "from": "w.humidity",
+          "format": "text",
+          "unit": "%"
+        }
+      ],
+      "sep": " ",
+      "from": "",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "冷热",
+      "from": "temp_level",
+      "dot": true,
+      "tones": {
+        "寒冷": 1,
+        "舒适": 0,
+        "炎热": 1
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "预警",
+      "from": "alert",
+      "dot": true,
+      "tones": {
+        "无": 0,
+        "雨": 1,
+        "雪": 1,
+        "雷": 2
+      },
+      "format": "text",
+      "show": true
+    }
+  ],
+  "process": [
+    {
+      "id": "desc",
+      "type": "map",
+      "from": "w.code",
+      "map": {
+        "0": "晴",
+        "1": "晴间多云",
+        "2": "多云",
+        "3": "阴",
+        "45": "雾",
+        "48": "雾凇",
+        "51": "毛毛雨",
+        "53": "小雨",
+        "55": "中雨",
+        "61": "小雨",
+        "63": "中雨",
+        "65": "大雨",
+        "71": "小雪",
+        "73": "中雪",
+        "75": "大雪",
+        "80": "阵雨",
+        "81": "阵雨",
+        "82": "暴雨",
+        "95": "雷阵雨",
+        "96": "雷暴"
+      },
+      "default": "未知"
+    },
+    {
+      "id": "desc_clean",
+      "type": "regex_replace",
+      "from": "desc",
+      "pattern": "\\s+",
+      "repl": ""
+    },
+    {
+      "id": "alert",
+      "type": "regex_match",
+      "from": "desc_clean",
+      "pattern": "(雨|雪|雷)",
+      "group": 1,
+      "default": "无"
+    },
+    {
+      "id": "temp_level",
+      "type": "threshold_switch",
+      "from": "w.temp",
+      "rules": [
+        {
+          "lt": 10,
+          "then": "寒冷"
+        },
+        {
+          "lte": 28,
+          "then": "舒适"
+        },
+        {
+          "gt": 28,
+          "then": "炎热"
+        }
+      ],
+      "else": "未知"
+    },
+    {
+      "id": "summary",
+      "type": "resolve_template",
+      "template": "{{vars.city ?? '本地'}} · {{desc_clean ?? '天气未知'}} · {{w.temp ?? '--'}}℃"
+    },
+    {
+      "id": "emoji",
+      "type": "map",
+      "from": "w.code",
+      "map": {
+        "0": "☀️",
+        "1": "🌤️",
+        "2": "⛅",
+        "3": "☁️",
+        "45": "🌫️",
+        "48": "🌫️",
+        "51": "🌦️",
+        "53": "🌦️",
+        "55": "🌧️",
+        "61": "🌦️",
+        "63": "🌧️",
+        "65": "🌧️",
+        "71": "❄️",
+        "73": "❄️",
+        "75": "❄️",
+        "80": "🌦️",
+        "81": "🌧️",
+        "82": "⛈️",
+        "95": "⛈️",
+        "96": "⛈️"
+      },
+      "default": "🌡️"
+    },
+    {
+      "id": "temp_text",
+      "type": "resolve_template",
+      "template": "{{w.temp}}℃"
+    },
+    {
+      "id": "emoji_text",
+      "type": "resolve_template",
+      "template": "{{emoji}} {{w.temp}}℃"
+    },
+    {
+      "id": "range_text",
+      "type": "resolve_template",
+      "template": "{{w.tmin}}~{{w.tmax}}℃ · 温差 {{w.diff}}℃"
+    },
+    {
+      "id": "display",
+      "type": "resolve_template",
+      "template": "{{vars.style == 'temp' ? temp_text : vars.style == 'emoji' ? emoji_text : vars.style == 'range' ? range_text : summary}}"
+    }
+  ],
+  "version": "1.1.0",
+  "id": "weather",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "city": "北京",
+    "lat": 39.9,
+    "lon": 116.41,
+    "style": "standard"
+  }
+}

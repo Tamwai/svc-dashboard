@@ -1,0 +1,66 @@
+{
+  "name": "Windows Services",
+  "inputs": [
+    {
+      "key": "services",
+      "label": "监控服务",
+      "type": "json",
+      "default": [
+        {
+          "name": "CrossDeskService",
+          "label": "CrossDesk 远程控制"
+        },
+        {
+          "name": "TermService",
+          "label": "远程桌面"
+        },
+        {
+          "name": "RustDesk",
+          "label": "RustDesk 远程控制"
+        },
+        {
+          "name": "Tailscale",
+          "label": "Tailscale VPN"
+        },
+        {
+          "name": "VntWeb",
+          "label": "VNT 组网服务"
+        }
+      ],
+      "hint": "JSON 数组，每项含 name 与可选 label；按实际机器上的服务名增删"
+    }
+  ],
+  "vars": {
+    "services": [
+      {
+        "name": "CrossDeskService",
+        "label": "CrossDesk 远程控制"
+      },
+      {
+        "name": "TermService",
+        "label": "远程桌面"
+      },
+      {
+        "name": "RustDesk",
+        "label": "RustDesk 远程控制"
+      },
+      {
+        "name": "Tailscale",
+        "label": "Tailscale VPN"
+      },
+      {
+        "name": "VntWeb",
+        "label": "VNT 组网服务"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "svc",
+      "type": "service",
+      "services": "{{vars.services}}",
+      "cache": 5
+    }
+  ],
+  "version": "1.1.0"
+}

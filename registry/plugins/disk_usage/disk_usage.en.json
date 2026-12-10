@@ -1,0 +1,32 @@
+{
+  "name": "Disk Usage",
+  "description": "Shows disk usage per drive.",
+  "fields.0": "Partitions",
+  "fields.1": "Status",
+  "table.columns.0": "Drive",
+  "table.columns.1": "Used",
+  "table.columns.2": "Total GB",
+  "table.columns.3": "Free GB",
+  "inputs.targets": "Show targets",
+  "inputs.targets.hint": "Targets are discovered from the current data. All are selected by default; unchecking only hides that row, data is still collected.",
+  "inputs": [
+    {
+      "key": "targets",
+      "label": "显示目标",
+      "type": "multiselect",
+      "default": null,
+      "hint": "目标从当前取数结果自动发现；默认全选，取消勾选只隐藏该行，数据仍会采集。"
+    }
+  ],
+  "vars": null,
+  "steps": [
+    {
+      "id": "disks",
+      "type": "command",
+      "cmd": "$ds=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { [pscustomobject]@{drive=$_.DeviceID;sizeGB=[math]::Round($_.Size/1GB,1);freeGB=[math]::Round($_.FreeSpace/1GB,1);usedPct=[math]::Round((1-$_.FreeSpace/$_.Size)*100,1)} }; $ds|ConvertTo-Json -Compress -Depth 3",
+      "parse": "json",
+      "cache": 30
+    }
+  ],
+  "version": "1.1.0"
+}

@@ -1,0 +1,177 @@
+{
+  "name": "VNT 组网",
+  "steps": [
+    {
+      "id": "token",
+      "cache": 86400,
+      "queryId": "vnt.token.env",
+      "params": {}
+    },
+    {
+      "id": "inst",
+      "type": "http",
+      "url": "http://{{vars.vntHost}}:{{vars.vntHostPort}}/api/instances",
+      "headers": {
+        "Authorization": "Bearer {{token._match}}"
+      },
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "info",
+      "type": "http",
+      "url": "http://{{vars.vntHost}}:{{vars.vntHostPort}}/api/info?file_name={{inst.data.0.file_name}}",
+      "headers": {
+        "Authorization": "Bearer {{token._match}}"
+      },
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "peers",
+      "type": "http",
+      "url": "http://{{vars.vntHost}}:{{vars.vntHostPort}}/api/peers?file_name={{inst.data.0.file_name}}",
+      "headers": {
+        "Authorization": "Bearer {{token._match}}"
+      },
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "peertab",
+      "type": "foreach",
+      "from": "peers.data",
+      "as": "p",
+      "step": {
+        "id": "one",
+        "type": "command",
+        "cmd": "echo ok",
+        "cache": 86400
+      },
+      "collect": {
+        "name": "{{p.name}}",
+        "ip": "{{p.ip}}",
+        "online": "{{p.online}}",
+        "version": "{{p.version}}",
+        "type": "{{p.client_type}}",
+        "rtt": "{{p.route.rtt}}"
+      },
+      "cache": 30
+    },
+    {
+      "id": "onlineNames",
+      "type": "command",
+      "cmd": "$tok=$env:SVC_VNT_TOKEN; $h=@{Authorization=\"Bearer $tok\"}; $ins=Invoke-RestMethod 'http://{{vars.vntHost}}:{{vars.vntHostPort}}/api/instances' -Headers $h; $fn=$ins.data[0].file_name; $ps=Invoke-RestMethod ('http://{{vars.vntHost}}:{{vars.vntHostPort}}/api/peers?file_name='+[uri]::EscapeDataString($fn)) -Headers $h; ($ps.data|Where-Object{$_.online}|ForEach-Object{$_.name+'('+$_.ip+')'}) -join '、'",
+      "parse": "text",
+      "cache": 30
+    }
+  ],
+  "online": {
+    "from": "info.data.status",
+    "equals": "running"
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online",
+      "show": true
+    },
+    {
+      "label": "配置名",
+      "from": "info.data.current_config_name",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "虚拟 IP",
+      "from": "info.data.ip",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "在线设备",
+      "from": "info.data.online_client_num",
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "在线名单",
+      "from": "onlineNames._text",
+      "format": "text",
+      "show": false
+    },
+    {
+      "label": "版本",
+      "from": "info.data.version",
+      "format": "text",
+      "show": true
+    }
+  ],
+  "table": {
+    "from": "peertab.rows",
+    "columns": [
+      {
+        "label": "设备",
+        "format": "text",
+        "show": true,
+        "path": "name"
+      },
+      {
+        "label": "IP",
+        "format": "text",
+        "show": true,
+        "path": "ip"
+      },
+      {
+        "label": "在线",
+        "format": "bool",
+        "show": true,
+        "path": "online",
+        "dot": true
+      },
+      {
+        "label": "版本",
+        "format": "text",
+        "show": true,
+        "path": "version"
+      },
+      {
+        "label": "延迟",
+        "format": "text",
+        "show": true,
+        "path": "rtt"
+      }
+    ],
+    "show": true
+  },
+  "version": "1.1.0",
+  "source": "https://raw.githubusercontent.com/Tamwai/svc-dashboard/main/registry/plugins/vnt/plugin.json",
+  "id": "vnt",
+  "full": false,
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "vntHost": "127.0.0.1",
+    "vntHostPort": 19099
+  },
+  "inputs": [
+    {
+      "key": "vntHost",
+      "label": "VNT 服务地址",
+      "type": "text",
+      "default": "127.0.0.1",
+      "placeholder": "如 127.0.0.1 或 192.168.1.10",
+      "hint": "VNT Web 服务所在主机"
+    },
+    {
+      "key": "vntHostPort",
+      "label": "VNT 服务地址端口",
+      "type": "number",
+      "default": 19099,
+      "hint": "服务监听端口，按实际填写"
+    }
+  ]
+}

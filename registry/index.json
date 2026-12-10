@@ -1,0 +1,319 @@
+{
+  "name": "svc-dashboard local registry",
+  "generatedAt": "2026-12-05 06:36:53",
+  "plugins": [
+    {
+      "id": "cpu_panel",
+      "file": "cpu_panel.json",
+      "name": "CPU",
+      "version": "1.0.0",
+      "description": "",
+      "category": "",
+      "sha256": "80e240dccce848865a034668155349ed6f21a962f4791d9e8001879326e01f41",
+      "url": "plugins/cpu_panel.json"
+    },
+    {
+      "id": "crossdesk",
+      "file": "crossdesk.json",
+      "name": "CrossDesk 远程控制",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "8727031d67e090df103ebf07357e06ada71970c5bd272eda96edda3bbfb9e83f",
+      "url": "plugins/crossdesk/crossdesk.json"
+    },
+    {
+      "id": "dashboard_overview",
+      "file": "dashboard_overview.json",
+      "name": "看板总览",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "cccdb269155df239ebbbd81ddb3e9f560a5a9bb4fa8c0becd471c575b378d0b0",
+      "url": "plugins/dashboard_overview.json"
+    },
+    {
+      "id": "disk_usage",
+      "file": "disk_usage.json",
+      "name": "磁盘空间",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "a24c2e87ec9b1e3b4a73102e1445762e8b07ea81b4fa384c561e1258cc86a0e1",
+      "url": "plugins/disk_usage/disk_usage.json"
+    },
+    {
+      "id": "github_metrics",
+      "file": "github_metrics.json",
+      "name": "GitHub 指标",
+      "version": "1.0.0",
+      "description": "",
+      "category": "",
+      "sha256": "50a9b626add3b0cbc5d2c3e5cd1c1a76428d00ef888354efaa4054fde7678001",
+      "url": "plugins/github_metrics/github_metrics.json"
+    },
+    {
+      "id": "host_panel",
+      "file": "host_panel.json",
+      "name": "内存",
+      "version": "1.0.0",
+      "description": "",
+      "category": "",
+      "sha256": "802a7f0bec9d38e952f028711949eed4675d3a8c95fa080b610b8971392d8837",
+      "url": "plugins/host_panel.json"
+    },
+    {
+      "id": "http_example",
+      "file": "http_example.json",
+      "name": "HTTP 示例",
+      "version": "1.0.1",
+      "description": "HTTP 取数示例模板：复制后修改 URL 与字段即可使用；示例 URL 为 127.0.0.1 占位地址，不会访问真实服务。",
+      "category": "",
+      "sha256": "213c2d2c9f36915b74e2e2168402637d089b97d524d55406df568afc2b2e344f",
+      "url": "plugins/http_example/http_example.json"
+    },
+    {
+      "id": "json_api",
+      "file": "json_api.json",
+      "name": "JSON API",
+      "version": "1.0.0",
+      "description": "",
+      "category": "",
+      "sha256": "9ee605b0b7d4a95f583943cb2df5786df306739498c786579bd80d3d14da9184",
+      "url": "plugins/json_api.json"
+    },
+    {
+      "id": "network_latency",
+      "file": "network_latency.json",
+      "name": "延迟",
+      "version": "1.0.0",
+      "description": "",
+      "category": "",
+      "sha256": "9ff3dd235017f6e5deb69826b57273839a10a10c68d109f126209cf1941e0af4",
+      "url": "plugins/network_latency.json"
+    },
+    {
+      "id": "network_speed",
+      "file": "network_speed.json",
+      "name": "网络流量",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "5889ca61f37919f55b4c5f805464504483a90068af1296ecf59d60139957971d",
+      "url": "plugins/network_speed/network_speed.json"
+    },
+    {
+      "id": "os_info",
+      "file": "os_info.json",
+      "name": "系统信息",
+      "version": "1.0.0",
+      "description": "",
+      "category": "",
+      "sha256": "4eae131066c67cc24df4286c232e7e8cc92d5590e17ea2ca89cc1a6991a4422a",
+      "url": "plugins/os_info.json"
+    },
+    {
+      "id": "ports",
+      "file": "ports.json",
+      "name": "关键端口",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "52b1497b6b8d8deaf4ad59ee8ea10862f53ea64f66f50bb3cb14af6b727f2b51",
+      "url": "plugins/ports.json"
+    },
+    {
+      "id": "public_ip",
+      "file": "public_ip.json",
+      "name": "公网 IP",
+      "version": "1.0.0",
+      "description": "",
+      "category": "",
+      "sha256": "03625c36a2f934976d181a6f04408990d5d4d00a10f30de92c8dd47f36291c07",
+      "url": "plugins/public_ip/public_ip.json"
+    },
+    {
+      "id": "realtimesync",
+      "file": "realtimesync.json",
+      "name": "RealTimeSync",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "ba79f2d8a4d4930a246624296d847b0fe0174b06996e47c4b66be4105d03cc48",
+      "url": "plugins/realtimesync.json"
+    },
+    {
+      "id": "rustdesk",
+      "file": "rustdesk.json",
+      "name": "RustDesk",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "54830ac2d1223d6da3c6f0f5c078e1a9bef48876392c0a7344c3547ed5a9c9ce",
+      "url": "plugins/rustdesk.json"
+    },
+    {
+      "id": "shellclash",
+      "file": "shellclash.json",
+      "name": "ShellClash (mihomo)",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "95873e89e075a7a58cf02af7af448f8154b9b5558168ca31fff34beb5528a32c",
+      "url": "plugins/shellclash.json"
+    },
+    {
+      "id": "syncthing",
+      "file": "syncthing.json",
+      "name": "Syncthing",
+      "version": "1.2.0",
+      "description": "",
+      "category": "",
+      "sha256": "e338b2b64db5f9415ba2138a6e48d7164871c04200acff222b03697deaab63f1",
+      "url": "plugins/syncthing.json"
+    },
+    {
+      "id": "system_info",
+      "file": "system_info.json",
+      "name": "本机资源",
+      "version": "1.0.0",
+      "description": "",
+      "category": "",
+      "sha256": "4fd90279b6052d3110a49a76d44a7e3b118eeebe63328c433a3bdcd5939b8429",
+      "url": "plugins/system_info.json"
+    },
+    {
+      "id": "tailscale",
+      "file": "tailscale.json",
+      "name": "Tailscale",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "96aded9de8bbfb0ccbbd0b0753fb750cbe4f923d98ff2d8f5f468f2c7bea9bb4",
+      "url": "plugins/tailscale.json"
+    },
+    {
+      "id": "term_service",
+      "file": "term_service.json",
+      "name": "远程桌面",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "e7717fef2a37084987a3aaf045dfbf7f53cc8efbc61438d5505dbc28a7fefdb3",
+      "url": "plugins/term_service.json"
+    },
+    {
+      "id": "vnt",
+      "file": "vnt.json",
+      "name": "VNT 组网",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "396c7456eb141871f41318a2088ba5cc197066987cf6a7865042244373339552",
+      "url": "plugins/vnt/vnt.json"
+    },
+    {
+      "id": "weather",
+      "file": "weather.json",
+      "name": "天气",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "16d508874b6ea80ba6110602968e0fd2481e8af9ed3304c9439c75ebe7c57889",
+      "url": "plugins/weather.json"
+    },
+    {
+      "id": "windows_services",
+      "file": "windows_services.json",
+      "name": "Windows 服务",
+      "version": "1.1.0",
+      "description": "",
+      "category": "",
+      "sha256": "bd72367f387b51c69c76406d31e5d20d0cae021d76a2b20f9e2eea242dbfcd0a",
+      "url": "plugins/windows_services/windows_services.json"
+    }
+  ],
+  "themes": [
+    {
+      "id": "dracula",
+      "file": "dracula.json",
+      "name": "德古拉",
+      "version": "1.0.0",
+      "description": "",
+      "sha256": "85a9f052a94b9bb9689a690c010bacf081e5b8932de45127728c5cd9c2e680e6",
+      "url": "themes/dracula/dracula.json"
+    },
+    {
+      "id": "ink",
+      "file": "ink.json",
+      "name": "墨黑",
+      "version": "1.0.0",
+      "description": "",
+      "sha256": "1a94437c000a2a9f9cc67e7d3fa3ae61617422eae04b2f4309df341e1d1a6358",
+      "url": "themes/ink/ink.json"
+    },
+    {
+      "id": "light",
+      "file": "light.json",
+      "name": "极简白",
+      "version": "1.0.0",
+      "description": "",
+      "sha256": "f8342aac6c621ae3cf88b5d0ff5fb23dc56252433a399d7bbea3e06402672acb",
+      "url": "themes/light/light.json"
+    },
+    {
+      "id": "matrix-green",
+      "file": "matrix-green.json",
+      "name": "矩阵绿",
+      "version": "1.0.0",
+      "description": "",
+      "sha256": "55a66d348b9df8f7ad64f446a321f3211addd1b282f255956d303411a07abcd6",
+      "url": "themes/matrix-green/matrix-green.json"
+    },
+    {
+      "id": "navy",
+      "file": "navy.json",
+      "name": "凝夜蓝",
+      "version": "1.0.0",
+      "description": "",
+      "sha256": "556cf6f206374d8ac98096d327d4813a3bb5c83fbb92bb54cc728872953dfaf5",
+      "url": "themes/navy/navy.json"
+    },
+    {
+      "id": "sand",
+      "file": "sand.json",
+      "name": "暖砂",
+      "version": "1.0.0",
+      "description": "",
+      "sha256": "7a69732e16f0a472165bd11441427e2610c4790d40bf7779dbe1d0396becdddf",
+      "url": "themes/sand/sand.json"
+    },
+    {
+      "id": "solar-amber",
+      "file": "solar-amber.json",
+      "name": "暖阳琥珀",
+      "version": "1.0.0",
+      "description": "",
+      "sha256": "d9f168df6c487af60fdab66ec09c9a384cf51d14a8bffc97587480b51a789271",
+      "url": "themes/solar-amber/solar-amber.json"
+    },
+    {
+      "id": "terminal",
+      "file": "terminal.json",
+      "name": "终端绿",
+      "version": "1.0.0",
+      "description": "",
+      "sha256": "a0d6f9804b39ae56d7b14890614e1aad74dc04f06db2f957167c70ecee4f8cf3",
+      "url": "themes/terminal/terminal.json"
+    },
+    {
+      "id": "violet",
+      "file": "violet.json",
+      "name": "暗夜紫",
+      "version": "1.0.0",
+      "description": "",
+      "sha256": "3ce8c96244f2b98cd521da95ff34d922f34fa79007e53cfaf179d447aa3d8107",
+      "url": "themes/violet/violet.json"
+    }
+  ]
+}

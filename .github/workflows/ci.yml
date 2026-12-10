@@ -1,0 +1,19 @@
+name: svc-dashboard CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Static checks (stdlib only)
+        run: python tools/verify.py
+      - name: Unit + HTTP smoke
+        env:
+          SVC_TEST_TEMP: ${{ runner.temp }}
+        run: python -m unittest discover -s tests -v

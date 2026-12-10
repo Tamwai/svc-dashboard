@@ -1,0 +1,51 @@
+{
+  "name": "CPU",
+  "steps": [
+    {
+      "id": "cpu",
+      "type": "command",
+      "cmd": "$pr=Get-CimInstance Win32_Processor; $c=($pr|Measure-Object -Property LoadPercentage -Average).Average; [pscustomobject]@{used=$c}|ConvertTo-Json -Compress",
+      "parse": "json",
+      "cache": 5
+    }
+  ],
+  "online": {
+    "from": "cpu.used",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "CPU 使用率",
+      "from": "cpu.used",
+      "unit": "%",
+      "bar": true,
+      "indicator": "ring",
+      "ringSize": "lg",
+      "headColor": true,
+      "threshold": {
+        "warn": 60,
+        "bad": 85
+      },
+      "format": "text",
+      "show": true
+    },
+    {
+      "label": "CPU 使用率（条）",
+      "from": "cpu.used",
+      "unit": "%",
+      "bar": true,
+      "indicator": "bar",
+      "format": "text",
+      "show": true
+    }
+  ],
+  "version": "1.0.0",
+  "source": "",
+  "id": "cpu_panel",
+  "full": false,
+  "interval": 1,
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  }
+}

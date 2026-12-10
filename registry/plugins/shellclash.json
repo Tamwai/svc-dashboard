@@ -1,0 +1,70 @@
+{
+  "name": "ShellClash (mihomo)",
+  "steps": [
+    {
+      "id": "ver",
+      "type": "http",
+      "url": "{{vars.baseUrl}}/version",
+      "parse": "json",
+      "cache": 30
+    },
+    {
+      "id": "cfg",
+      "type": "http",
+      "url": "{{vars.baseUrl}}/configs",
+      "parse": "json",
+      "cache": 10
+    },
+    {
+      "id": "conn",
+      "type": "http",
+      "url": "{{vars.baseUrl}}/connections",
+      "parse": "json",
+      "cache": 5
+    }
+  ],
+  "online": {
+    "from": "ver._status",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    },
+    {
+      "label": "版本",
+      "from": "ver.version"
+    },
+    {
+      "label": "模式",
+      "from": "cfg.mode"
+    },
+    {
+      "label": "连接",
+      "from": "conn.connections",
+      "format": "count"
+    }
+  ],
+  "version": "1.1.0",
+  "source": "",
+  "id": "shellclash",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "baseUrl": "http://127.0.0.1:9999"
+  },
+  "inputs": [
+    {
+      "key": "baseUrl",
+      "label": "服务地址",
+      "type": "text",
+      "default": "http://127.0.0.1:9999",
+      "placeholder": "如 http://192.168.1.1:9999",
+      "hint": "ShellClash / mihomo 的 HTTP API 地址，按实际设备填写"
+    }
+  ]
+}

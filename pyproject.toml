@@ -1,0 +1,14 @@
+# svc-dashboard 本地静态检查配置（零第三方依赖，由 tools/verify.py 用标准库 tomllib 读取）
+# 说明：lint / 类型检查规则由 tools/verify.py 以标准库实现，不安装也不依赖 ruff / mypy 等第三方工具。
+# 如需接入第三方 lint / 类型检查，可在此文件追加 [tool.ruff] / [tool.mypy] 段，但不得引入运行时依赖。
+
+[tool.svc-dashboard-verify]
+min_top_level_functions = 260
+min_route_strings = 55
+required_settings_keys = [
+  "host", "port", "lanAccess", "requireToken", "requireSha256",
+  "allowRemotePluginEdits", "allowLocalArbitraryCommands", "allowedReadPaths",
+]
+required_startup_files = [
+  "start-secure.bat", "inject-credentials.ps1", "harden-startup.ps1",
+]

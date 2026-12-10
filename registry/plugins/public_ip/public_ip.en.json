@@ -1,0 +1,17 @@
+{
+  "name": "Public IP",
+  "vars": null,
+  "steps": [
+    {
+      "id": "ip",
+      "type": "http",
+      "url": [
+        "https://api.ipify.org?format=json",
+        "https://ipinfo.io/json"
+      ],
+      "parse": "json",
+      "cache": 600
+    }
+  ],
+  "version": "1.0.0"
+}

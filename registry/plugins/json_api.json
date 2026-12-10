@@ -1,0 +1,81 @@
+{
+  "name": "JSON API",
+  "title": "{{vars.name}}",
+  "color": "{{vars.color}}",
+  "inputs": [
+    {
+      "key": "url",
+      "label": "接口 URL",
+      "type": "text",
+      "default": "https://ipinfo.io/json",
+      "placeholder": "https://example.com/api/status"
+    },
+    {
+      "key": "path",
+      "label": "JSON 路径",
+      "type": "text",
+      "default": "org",
+      "placeholder": "如 data.items.0.name，留空显示整个 JSON"
+    },
+    {
+      "key": "name",
+      "label": "显示名称",
+      "type": "text",
+      "default": "网络运营商"
+    },
+    {
+      "key": "color",
+      "label": "卡片颜色",
+      "type": "text",
+      "default": "#50FA7B",
+      "placeholder": "#RRGGBB"
+    }
+  ],
+  "steps": [
+    {
+      "id": "api",
+      "type": "http",
+      "url": "{{vars.url}}",
+      "method": "GET",
+      "parse": "json",
+      "timeout": 8,
+      "cache": 60,
+      "headers": {
+        "User-Agent": "svc-dashboard"
+      }
+    }
+  ],
+  "process": [
+    {
+      "id": "value",
+      "type": "json_path",
+      "from": "api",
+      "path": "{{vars.path}}",
+      "default": "—"
+    }
+  ],
+  "online": {
+    "from": "api._status",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "{{vars.name}}",
+      "from": "value",
+      "format": "text",
+      "show": true
+    }
+  ],
+  "version": "1.0.0",
+  "id": "json_api",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "url": "https://ipinfo.io/json",
+    "path": "org",
+    "name": "网络运营商",
+    "color": "#50FA7B"
+  }
+}

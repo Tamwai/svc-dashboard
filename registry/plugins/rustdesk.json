@@ -1,0 +1,59 @@
+{
+  "name": "RustDesk",
+  "steps": [
+    {
+      "id": "id",
+      "type": "command",
+      "cmd": "& 'C:\\Program Files\\RustDesk\\RustDesk.exe' --get-id 2>&1",
+      "parse": "text",
+      "regex": "\\b(\\d{6,15})\\b",
+      "cache": 30
+    },
+    {
+      "id": "ver",
+      "type": "command",
+      "cmd": "$exe=('{{vars.rustdeskExe}}'); if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $c=Get-Command RustDesk.exe -ErrorAction SilentlyContinue; if($c -and $c.Source){$exe=$c.Source} }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $h=@((Join-Path $env:ProgramFiles 'RustDesk\\RustDesk.exe'),(Join-Path ${env:ProgramFiles(x86)} 'RustDesk\\RustDesk.exe')); foreach($p in $h){ if($p -and (Test-Path -LiteralPath $p)){$exe=$p;break} } }; if(-not $exe){$exe='C:\\Program Files\\RustDesk\\RustDesk.exe'}; $v=(Get-Item -LiteralPath $exe).VersionInfo; if($v.FileVersion){$v.FileVersion}else{$v.ProductVersion}",
+      "parse": "text",
+      "cache": 86400
+    }
+  ],
+  "online": {
+    "from": "id._match",
+    "notEmpty": true
+  },
+  "fields": [
+    {
+      "label": "状态",
+      "from": "@online",
+      "format": "online"
+    },
+    {
+      "label": "设备 ID",
+      "from": "id._match"
+    },
+    {
+      "label": "版本",
+      "from": "ver._text"
+    }
+  ],
+  "version": "1.1.0",
+  "source": "",
+  "id": "rustdesk",
+  "enabled": true,
+  "scope": {
+    "mode": "single"
+  },
+  "vars": {
+    "rustdeskExe": ""
+  },
+  "inputs": [
+    {
+      "key": "rustdeskExe",
+      "label": "RustDesk.exe 路径",
+      "type": "text",
+      "default": "",
+      "placeholder": "留空自动探测；如 C:\\Program Files\\RustDesk\\RustDesk.exe",
+      "hint": "按实际安装位置填写；留空则自动探测"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Network Traffic",
+  "description": "Shows received and sent traffic per network interface.",
+  "fields.0": "Interfaces",
+  "fields.1": "Status",
+  "table.columns.0": "Interface",
+  "table.columns.1": "Download",
+  "table.columns.2": "Upload",
+  "inputs.targets": "Show interfaces",
+  "inputs.targets.hint": "Targets are discovered from the current data. All are selected by default; unchecking only hides that row, data is still collected.",
+  "inputs": [
+    {
+      "key": "targets",
+      "label": "显示网卡",
+      "type": "multiselect",
+      "default": null,
+      "hint": "目标从当前取数结果自动发现；默认全选，取消勾选只隐藏该行，数据仍会采集。"
+    }
+  ],
+  "vars": null,
+  "steps": [
+    {
+      "id": "net",
+      "type": "command",
+      "cmd": "$c=Get-Counter -Counter '\\Network Interface(*)\\Bytes Received/sec','\\Network Interface(*)\\Bytes Sent/sec' -ErrorAction SilentlyContinue; $s=$c.CounterSamples; $names=@($s | Where-Object {$_.Path -like '*bytes received*'} | Select-Object -ExpandProperty InstanceName -Unique); $rows=@(); foreach($n in $names){ $rx=($s | Where-Object {$_.InstanceName -eq $n -and $_.Path -like '*bytes received*'} | Measure-Object -Property CookedValue -Sum).Sum; $tx=($s | Where-Object {$_.InstanceName -eq $n -and $_.Path -like '*bytes sent*'} | Measure-Object -Property CookedValue -Sum).Sum; $rows += [pscustomobject]@{iface=$n;downKB=[math]::Round($rx/1KB,1);upKB=[math]::Round($tx/1KB,1)} }; ConvertTo-Json -InputObject @($rows) -Compress -Depth 3",
+      "parse": "json",
+      "cache": 5
+    }
+  ],
+  "version": "1.1.0"
+}

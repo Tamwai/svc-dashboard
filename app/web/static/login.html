@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>访问验证 · Service Monitor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;
+justify-content:center;font-family:'Microsoft YaHei UI','Microsoft YaHei','Segoe UI',sans-serif;
+background:#f4f6f9;color:#243044}
+.box{width:min(92vw,380px);background:#fff;border:1px solid #dde3eb;border-radius:14px;
+padding:30px 28px;box-shadow:0 8px 28px rgba(20,40,80,.08)}
+h1{font-size:18px;margin:0 0 6px;font-weight:600}p{font-size:13px;color:#6b7789;margin:0 0 22px;line-height:1.6}
+input{width:100%;padding:11px 12px;border:1px solid #ccd5e2;border-radius:8px;font-size:13px;
+font-family:Consolas,ui-monospace,monospace;outline:none}
+input:focus{border-color:#3b7ddd}
+button{width:100%;margin-top:14px;padding:11px;border:0;border-radius:8px;background:#3b7ddd;
+color:#fff;font-size:14px;cursor:pointer}
+button:hover{background:#2f6bc4}
+.err{margin-bottom:14px;padding:9px 11px;border-radius:7px;background:#fff0f0;color:#b3261e;font-size:12px}
+.tip{margin-top:18px;font-size:12px;color:#8a95a5;line-height:1.6}
+</style></head><body><div class="box">
+<h1>访问验证</h1><p>此看板已开启访问保护，请输入访问密码。</p>
+
+<form method="post" action="/login">
+<input type="password" name="password" placeholder="访问密码" autocomplete="current-password" autofocus required>
+<button type="submit">验证并进入</button>
+</form>
+<div class="tip">访问密码可在运行看板的本机「看板配置 → 常规 → 安全设置」里设置或重新生成。</div>
+</div></body></html>

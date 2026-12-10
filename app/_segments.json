@@ -1,0 +1,212 @@
+[
+  {
+    "id": "S001",
+    "module": "app/constants.py",
+    "start": 21,
+    "end": 116
+  },
+  {
+    "id": "S002",
+    "module": "app/security/capability.py",
+    "start": 117,
+    "end": 159
+  },
+  {
+    "id": "S003",
+    "module": "app/theme/themes.py",
+    "start": 160,
+    "end": 505
+  },
+  {
+    "id": "S004",
+    "module": "app/logging_setup.py",
+    "start": 506,
+    "end": 509
+  },
+  {
+    "id": "S005",
+    "module": "app/config/schema.py",
+    "start": 510,
+    "end": 723
+  },
+  {
+    "id": "S006",
+    "module": "app/security/network.py",
+    "start": 724,
+    "end": 732
+  },
+  {
+    "id": "S007",
+    "module": "app/collector/cache.py",
+    "start": 733,
+    "end": 1004
+  },
+  {
+    "id": "S008",
+    "module": "app/config/settings.py",
+    "start": 1005,
+    "end": 1006
+  },
+  {
+    "id": "S009",
+    "module": "app/config/credentials.py",
+    "start": 1007,
+    "end": 1098
+  },
+  {
+    "id": "S010",
+    "module": "app/storage/cards.py",
+    "start": 1099,
+    "end": 1462
+  },
+  {
+    "id": "S011",
+    "module": "app/storage/queries.py",
+    "start": 1463,
+    "end": 1845
+  },
+  {
+    "id": "S012",
+    "module": "app/storage/plugins.py",
+    "start": 1846,
+    "end": 2359
+  },
+  {
+    "id": "S013",
+    "module": "app/storage/cards.py",
+    "start": 2360,
+    "end": 2761
+  },
+  {
+    "id": "S014",
+    "module": "app/theme/themes.py",
+    "start": 2762,
+    "end": 3359
+  },
+  {
+    "id": "S015",
+    "module": "app/storage/cards.py",
+    "start": 3360,
+    "end": 3961
+  },
+  {
+    "id": "S016",
+    "module": "app/updates.py",
+    "start": 3962,
+    "end": 4425
+  },
+  {
+    "id": "S017",
+    "module": "app/theme/themes.py",
+    "start": 4426,
+    "end": 4625
+  },
+  {
+    "id": "S018",
+    "module": "app/updates.py",
+    "start": 4626,
+    "end": 4859
+  },
+  {
+    "id": "S019",
+    "module": "app/updates.py",
+    "start": 4860,
+    "end": 5055
+  },
+  {
+    "id": "S020",
+    "module": "app/collector/steps.py",
+    "start": 5056,
+    "end": 5158
+  },
+  {
+    "id": "S021",
+    "module": "app/collector/steps.py",
+    "start": 5159,
+    "end": 5413
+  },
+  {
+    "id": "S022",
+    "module": "app/collector/steps.py",
+    "start": 5414,
+    "end": 5748
+  },
+  {
+    "id": "S023",
+    "module": "app/collector/pipeline.py",
+    "start": 5749,
+    "end": 5964
+  },
+  {
+    "id": "S024",
+    "module": "app/collector/pipeline.py",
+    "start": 5965,
+    "end": 6238
+  },
+  {
+    "id": "S025",
+    "module": "app/storage/plugins.py",
+    "start": 6239,
+    "end": 6283
+  },
+  {
+    "id": "S026",
+    "module": "app/collector/pipeline.py",
+    "start": 6284,
+    "end": 6290
+  },
+  {
+    "id": "S027",
+    "module": "app/collector/pool.py",
+    "start": 6291,
+    "end": 6603
+  },
+  {
+    "id": "S028",
+    "module": "app/collector/pool.py",
+    "start": 6604,
+    "end": 6764
+  },
+  {
+    "id": "S029",
+    "module": "app/web/render.py",
+    "start": 6765,
+    "end": 6766
+  },
+  {
+    "id": "S030",
+    "module": "app/web/render.py",
+    "start": 6767,
+    "end": 11229
+  },
+  {
+    "id": "S031",
+    "module": "app/web/render.py",
+    "start": 11230,
+    "end": 11231
+  },
+  {
+    "id": "S032",
+    "module": "app/web/handler.py",
+    "start": 11232,
+    "end": 11991
+  },
+  {
+    "id": "S033",
+    "module": "app/web/server.py",
+    "start": 11992,
+    "end": 12020
+  },
+  {
+    "id": "S034",
+    "module": "app/web/server.py",
+    "start": 12021,
+    "end": 12089
+  },
+  {
+    "id": "S035",
+    "module": "app/web/server.py",
+    "start": 12090,
+    "end": 12129
+  }
+]

@@ -1,0 +1,79 @@
+# -*- coding: utf-8 -*-
+"""L0 路径常量、DEFAULT_SETTINGS、安全常量、能力白名单。
+
+本文件是 svc_dashboard.py 按职责切分后的源码正本之一；install() 按 _segments.json 的顺序把各 SEGMENT 注入同一命名空间。
+"""
+
+import os as _os
+__file__ = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "svc_dashboard.py")
+del _os
+
+
+from app import kernel as K  # noqa: F401
+
+# <<<SEGMENT:S001|21-116>>>
+import collections
+import copy
+import html as html_lib
+import hashlib
+import hmac
+import http.client
+import ipaddress
+import json
+import logging
+import os
+import re
+import secrets
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+import webbrowser
+from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent
+I18N_DIR = ROOT / 'i18n'
+PLUGIN_DIR = ROOT / 'config' / 'plugins'
+INSTANCE_DIR = ROOT / 'config' / 'instances'
+INSTANCE_BACKUP_DIR = ROOT / 'config' / 'instance_backups'
+SETTINGS_FILE = ROOT / 'config' / 'settings.json'
+CARDS_DIR = ROOT / 'config' / 'cards'
+QUERIES_FILE = ROOT / 'config' / 'queries.json'
+SCHEMES_DIR = ROOT / 'config' / 'schemes'
+TARGET_CACHE_DIR = ROOT / 'config' / 'cache' / 'targets'
+BACKUP_ROOT = ROOT / 'config' / 'backups'
+CARD_BACKUP_DIR = BACKUP_ROOT / 'cards'
+SCHEME_BACKUP_DIR = BACKUP_ROOT / 'schemes'
+MIGRATION_BACKUP_DIR = BACKUP_ROOT / 'migration'
+QUERY_BACKUP_DIR = BACKUP_ROOT / 'queries'
+THEME_DIR = ROOT / 'config' / 'themes'
+THEME_BACKUP_DIR = ROOT / 'config' / 'theme_backups'
+BACKUP_DIR = ROOT / 'config' / 'plugin_backups'
+APP_VERSION = '1.0.0'
+CONFIG_VERSION = 3
+CARD_SCHEMA_VERSION = 3
+QUERY_SCHEMA_VERSION = 1
+CARD_BACKUP_LIMIT = 20
+BACKUP_RETENTION_LIMIT = 200
+BACKUP_RETENTION_DAYS = 30
+BACKUP_TRASH_DIR = ROOT / 'config' / 'trash'
+_PRUNE_BATCH = 20
+REPOS_FILE = ROOT / 'config' / 'repositories.json'
+LEGACY_PLUGIN_REPOS_FILE = ROOT / 'config' / 'plugin_repos.json'
+LEGACY_THEME_REPOS_FILE = ROOT / 'config' / 'theme_repos.json'
+DEFAULT_SETTINGS = {'host': '127.0.0.1', 'port': 8765, 'refreshMs': 5000, 'openBrowser': True, 'defaultWidth': 360, 'masonryMinColWidth': 280, 'configVersion': CONFIG_VERSION, 'instanceOrder': [], 'pluginGroupOrder': [], 'lanAccess': False, 'requireToken': True, 'accessTokenHash': '', 'allowedReadPaths': [], 'allowedHosts': [], 'requireSha256': False, 'allowRemotePluginEdits': False, 'allowLanRestart': False, '_securityMigrated': False}
+SECURITY_SETTING_KEYS = ('lanAccess', 'requireToken', 'accessTokenHash', 'password', 'allowedReadPaths', 'allowedHosts', 'requireSha256', 'allowRemotePluginEdits', 'allowLocalArbitraryCommands', 'allowLanRestart')
+CAPABILITY_STEP_TYPES = ('command', 'service', 'file', 'http', 'foreach')
+ALLOW_LOCAL_CAPABILITY_KEY = 'allowLocalArbitraryCommands'
+REMOTE_ALWAYS_DENY_PATHS = ('/api/plugin/update', '/api/theme/update', '/api/restore', '/api/plugin/restore-default', '/api/theme/restore', '/api/instance/restore', '/api/scheme/restore', '/api/backup/cleanup')
+REMOTE_COMMAND_CHECK_PATHS = ()
+# <<<END:S001>>>
+
