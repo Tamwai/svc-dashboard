@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.1/svc-dashboard.exe",
-  "sha256": "12e2490cca6e3d3a1a3d6aa52909c78dff700c34a11adc2226a845a6df2af45a",
-  "notes": "\u81ea\u52a8\u66f4\u65b0\u529f\u80fd\u9a8c\u8bc1\u7248\u672c"
+  "version": "1.0.2",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.2/svc-dashboard.exe",
+  "sha256": "e80a558f54886ad8d19ca9d2389bff9316f193f9ea00209f643ec38613b9cf54",
+  "notes": "新装机开箱体验修复：默认放行公共 API 主机与 Clash 面板端口；syncthing/vnt/rustdesk/crossdesk 模板优雅降级；ShellClash 更名 Clash 监控"
 }
