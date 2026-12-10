@@ -1,6 +1,6 @@
 {
-  "version": "1.0.10",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.10/svc-dashboard.exe",
-  "sha256": "c077ad1a7e2204a9fe6af5a21a274a9dd6be331633826d6fff5f4aec83c49ea9",
-  "notes": "自更新安全网升级为批处理轮询（每 30 秒检测端口、最长 10 分钟持续补启），彻底兜底杀软首次执行拦截"
+  "version": "1.0.11",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.11/svc-dashboard.exe",
+  "sha256": "dc872c5154b17fb2050c53247efda557aac2d6f05202ac0a866695dd1e60e8f4",
+  "notes": "自更新链路终验发版（与 v1.0.10 代码一致）：验证批处理安全网下的完整闭环"
 }
