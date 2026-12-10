@@ -1,6 +1,6 @@
 {
-  "version": "1.0.15",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.15/svc-dashboard.exe",
-  "sha256": "a43430b4d7431fa2f784767900528d46895bd1b82022b7ade1708e4c80ad130d",
-  "notes": "自更新链路终验发版（与 v1.0.14 代码一致）：验证 _PYI_* 环境变量根因修复后的完整闭环"
+  "version": "1.0.16",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.16/svc-dashboard.exe",
+  "sha256": "a988961fbac4c878e8eba5807c65ed16b23723c89ea8cf6d9753dd99173144d1",
+  "notes": "自更新重启架构重构：旧实例先释放端口，由非 daemon 编排线程拉起新 exe 并验证版本，失败自动重试 + explorer 兜底 + 批处理安全网"
 }

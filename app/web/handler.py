@@ -523,23 +523,15 @@ class Handler(BaseHTTPRequestHandler):
                         _flags = 0x08000000 | 0x00000200
                     _dn = open(_os.devnull, 'r+b')
                     if getattr(_sys, 'frozen', False):
-                        # 冻结模式：无启动链脚本，直接分离拉起新 exe，由其等待端口释放。
-                        # 逃逸 Job Object（防旧进程退出时连坐新进程），失败回退普通创建。
+                        # 冻结模式：编排线程先释放端口再拉起新 exe（详见
+                        # _frozen_relaunch_orchestrate；含 explorer/安全网兜底）。
                         _froot = _os.path.dirname(_os.path.abspath(_sys.executable))
-                        _fenv = dict(_os.environ)
-                        _fenv['SVC_FROZEN_RELAUNCH'] = '1'
-                        _fenv = {k: v for k, v in _fenv.items()
-                                 if not (k.startswith('_PYI') or k.startswith('PYINSTALLER') or k == '_MEIPASS2')}
-                        for _f in (_flags | 0x01000000, _flags):
-                            try:
-                                _subprocess.Popen([_sys.executable], cwd=_froot,
-                                                  stdin=_dn, stdout=_dn, stderr=_dn,
-                                                  creationflags=_f, close_fds=True, env=_fenv)
-                                break
-                            except OSError:
-                                continue
-                        _time.sleep(1.0)
-                        _os._exit(0)
+                        import threading as _threading_r
+                        _threading_r.Thread(
+                            target=K._frozen_relaunch_orchestrate,
+                            args=('127.0.0.1', _port, _sys.executable, None, self.server),
+                            daemon=False).start()
+                        return
                     from app import constants as _const
                     _root = str(_const.ROOT)
                     _helper = _os.path.join(_root, 'scripts', 'restart_service.py')
@@ -901,61 +893,87 @@ def app_apply_update(info):
         with open(tmp, 'wb') as f:
             f.write(data)
         K.os.replace(tmp, exe)
-        flags = (0x08000000 | 0x00000200) if K.os.name == 'nt' else 0
-        env = dict(K.os.environ)
-        env['SVC_FROZEN_RELAUNCH'] = '1'
-        # PyInstaller 6.x onefile 父进程给 python 子进程设了 _PYI_PARENT_PROCESS_LEVEL
-        # 等内部变量；原样传给新 exe 会让它误判自己是「第二阶段」而跳过解包、
-        # 跑在旧实例的解包目录里，旧进程退出清理目录后即静默死亡。
-        # 必须剥掉全部 PyInstaller 内部变量，让新 exe 正常解包自己。
-        env = {k: v for k, v in env.items()
-               if not (k.startswith('_PYI') or k.startswith('PYINSTALLER') or k == '_MEIPASS2')}
-        dn = open(K.os.devnull, 'r+b')
-        # 子进程输出落盘：万一重启失败，config/relaunch.log 里有真实原因。
+        K.LOGGER.info('app update applied: v%s (%d bytes)', info.get('latest'), len(data))
+        # 编排线程（非 daemon）：先 server.shutdown() 释放端口，再拉起新 exe、
+        # 轮询版本切到位后结束旧进程。主线程 serve_forever 随 shutdown 返回，
+        # 进程存活期由编排线程接管（详见 _frozen_relaunch_orchestrate）。
+        import threading as _threading_u2
+        _t = _threading_u2.Thread(
+            target=K._frozen_relaunch_orchestrate,
+            args=(str(K.load_settings().get('host') or '127.0.0.1'),
+                  int(K.load_settings().get('port') or 8777),
+                  exe, str(info.get('latest') or ''), self.server))
+        _t.start()
+    except Exception as exc:
+        K._log_exc('app_apply_update', exc)
+        try:
+            exe = K.sys.executable
+            if not K.os.path.exists(exe) and K.os.path.exists(exe + '.old'):
+                K.os.replace(exe + '.old', exe)
+                K.LOGGER.info('app update rolled back from .old')
+        except Exception:
+            pass
+# <<<END:S032>>>
+
+
+def _frozen_relaunch_orchestrate(host, port, exe, latest=None, server=None):
+    """冻结模式重启编排（须在非 daemon 线程中运行）。
+
+    流程：先 server.shutdown() 释放端口 -> 分离拉起新 exe（端口已空闲，
+    立即可绑定）-> 轮询 /api/status，版本切到位（restart 场景恢复响应）后
+    结束旧进程。失败每 20 秒重试拉起，并逐层启用 explorer 兜底与
+    cmd 批处理安全网，最长 10 分钟。
+    新 exe 的 Popen 环境会剥除 PyInstaller 内部变量（_PYI_*/PYINSTALLER*/
+    _MEIPASS2），否则新 exe 会被误判为「已解包第二阶段」，跑在旧实例的
+    解包目录里并在旧进程退出后静默死亡。
+    """
+    import os as _os
+    import time as _time
+    import json as _json
+    import subprocess as _subprocess
+    import urllib.request as _urlreq
+    flags = (0x08000000 | 0x00000200) if _os.name == 'nt' else 0
+    if host in ('', '0.0.0.0', '::'):
+        host = '127.0.0.1'
+
+    # 1) 释放端口：旧实例停止监听（主线程 serve_forever 随之返回，进程
+    #    因本线程为非 daemon 而继续存活，由本函数接管收尾）。
+    if server is not None:
+        try:
+            server.shutdown()
+        except Exception:
+            pass
+
+    probe_url = 'http://%s:%d/api/status' % (host, port)
+    deadline = _time.time() + 600.0
+    next_spawn = 0.0
+    explorer_at = None
+    net_done = False
+    dn = open(_os.devnull, 'r+b')
+    try:
         diag = open(str(K.ROOT / 'config' / 'relaunch.log'), 'ab')
-        # 逃逸 PyInstaller 的 Job Object（KILL_ON_JOB_CLOSE 会在旧进程退出时
-        # 连带杀掉继承 job 的新进程）；job 不允许逃逸时回退普通创建。
-        spawned_pid = 0
-        for f in (flags | 0x01000000, flags):
-            try:
-                p = K.subprocess.Popen([exe], cwd=str(K.ROOT), stdin=diag, stdout=diag, stderr=diag,
-                                       creationflags=f, close_fds=True, env=env)
-                spawned_pid = p.pid
-                break
-            except OSError:
-                continue
-        # 看门狗兜底：新 exe 刚落盘可能被杀软首次执行拦截而静默死亡；
-        # 看门狗轮询端口，主进程 2 分钟内没接管成功时由它接管服务。
-        # （新 exe 的 main() 收到 SVC_FROZEN_WATCHDOG=1 后轮询端口最长 120 秒）
-        wenv = dict(K.os.environ)
-        wenv['SVC_FROZEN_RELAUNCH'] = ''
-        wenv['SVC_FROZEN_WATCHDOG'] = '1'
-        wenv = {k: v for k, v in wenv.items()
+    except Exception:
+        diag = dn
+
+    def _clean_env(extra=None):
+        env = dict(_os.environ)
+        if extra:
+            env.update(extra)
+        return {k: v for k, v in env.items()
                 if not (k.startswith('_PYI') or k.startswith('PYINSTALLER') or k == '_MEIPASS2')}
+
+    def _spawn(env_extra=None, out=None):
+        env = _clean_env(env_extra)
+        out = out or dn
         for f in (flags | 0x01000000, flags):
             try:
-                K.subprocess.Popen([exe], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
-                                   creationflags=f, close_fds=True, env=wenv)
-                break
+                return _subprocess.Popen([exe], cwd=str(K.ROOT), stdin=out, stdout=out, stderr=out,
+                                         creationflags=f, close_fds=True, env=env)
             except OSError:
                 continue
-        K.LOGGER.info('app update applied: v%s (%d bytes, relaunch pid %s)', info.get('latest'), len(data), spawned_pid)
-        # 验证式重启：旧进程轮询 /api/status 的版本号（最长 90 秒）确认切换后退场。
-        # 全新落盘的 exe 可能被杀软首次执行拦截（静默死亡），所以分四层保障：
-        #   L1 直拉新 exe（RELAUNCH，等端口释放即接管）
-        #   L2 看门狗新 exe（WATCHDOG，轮询端口 120 秒）
-        #   L3 旧进程 90 秒未验证通过 → 经 explorer.exe 拉起（job 之外）后退场释放端口
-        #   L4 cmd 批处理安全网（每 30 秒检测端口、最长 10 分钟，未监听才补启；
-        #      cmd 是系统进程，不受本程序 job 连坐，且彼时杀软首次扫描早已完成）
-        host = str(K.load_settings().get('host') or '127.0.0.1')
-        if host in ('', '0.0.0.0', '::'):
-            host = '127.0.0.1'
-        port = int(K.load_settings().get('port') or 8777)
-        latest = str(info.get('latest') or '')
-        # L4：cmd 延时安全网。写成批处理文件再启动（避开 cmd /c 内联引号转义）：
-        # 每 30 秒检测一次服务端口，最长 10 分钟；端口未监听才 start 补启，
-        # 服务恢复后空转结束。cmd 是系统进程，不受本程序 job 连坐，
-        # 且彼时杀软首次扫描早已完成。
+        return None
+
+    def _arm_net():
         try:
             net_path = str(K.ROOT / 'config' / 'safety-net.cmd')
             net = (
@@ -968,42 +986,38 @@ def app_apply_update(info):
             )
             with open(net_path, 'w', encoding='mbcs') as f:
                 f.write(net)
-            K.subprocess.Popen(['cmd', '/c', net_path], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
-                               creationflags=flags, close_fds=True,
-                               env={k: v for k, v in K.os.environ.items()
-                                    if not (k.startswith('_PYI') or k.startswith('PYINSTALLER') or k == '_MEIPASS2')})
-            K.LOGGER.info('app update: cmd safety net armed (%s)', net_path)
+            _subprocess.Popen(['cmd', '/c', net_path], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
+                              creationflags=flags, close_fds=True, env=_clean_env())
+            return True
         except Exception as exc:
-            K._log_exc('app_update_safety_net', exc)
-        came_up = False
-        deadline = K.time.time() + 90
-        while K.time.time() < deadline:
-            try:
-                d = K.json.loads(K.urllib.request.urlopen(
-                    'http://%s:%d/api/status' % (host, port), timeout=1.5).read(256).decode('utf-8'))
-                if latest and str(d.get('appVersion') or '') == latest:
-                    came_up = True
-                    break
-            except Exception:
-                pass
-            K.time.sleep(2.0)
-        if not came_up:
-            K.LOGGER.warning('app update relaunch not verified in 90s, fallback via explorer.exe then exit')
-            try:
-                K.subprocess.Popen(['explorer.exe', exe])
-            except Exception as exc:
-                K._log_exc('app_update_explorer', exc)
-        else:
-            K.LOGGER.info('app update relaunch verified: v%s serving', latest)
-        K.os._exit(0)
-    except Exception as exc:
-        K._log_exc('app_apply_update', exc)
+            K._log_exc('frozen_relaunch_net', exc)
+            return False
+
+    while _time.time() < deadline:
         try:
-            exe = K.sys.executable
-            if not K.os.path.exists(exe) and K.os.path.exists(exe + '.old'):
-                K.os.replace(exe + '.old', exe)
-                K.LOGGER.info('app update rolled back from .old')
+            d = _json.loads(_urlreq.urlopen(probe_url, timeout=1.5).read(256).decode('utf-8'))
+            ver = str(d.get('appVersion') or '')
+            if (latest and ver == latest) or (not latest and ver):
+                K.LOGGER.info('frozen relaunch verified (v%s), old process exiting', ver or '?')
+                _os._exit(0)
         except Exception:
             pass
-# <<<END:S032>>>
-
+        now = _time.time()
+        if now >= next_spawn:
+            p = _spawn({'SVC_FROZEN_RELAUNCH': '1'}, out=diag)
+            K.LOGGER.info('frozen relaunch spawn -> pid %s', p.pid if p else 'FAILED')
+            next_spawn = now + 20.0
+            if not net_done:
+                net_done = _arm_net()
+            if explorer_at is None:
+                explorer_at = now + 60.0
+        if explorer_at is not None and now >= explorer_at:
+            try:
+                _subprocess.Popen(['explorer.exe', exe])
+                K.LOGGER.info('frozen relaunch: explorer fallback fired')
+            except Exception as exc:
+                K._log_exc('frozen_relaunch_explorer', exc)
+            explorer_at = now + 120.0
+        _time.sleep(2.0)
+    K.LOGGER.warning('frozen relaunch not verified in 10 min, exiting')
+    _os._exit(1)
