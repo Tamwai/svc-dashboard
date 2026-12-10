@@ -940,20 +940,34 @@ def app_apply_update(info):
         #   L1 直拉新 exe（RELAUNCH，等端口释放即接管）
         #   L2 看门狗新 exe（WATCHDOG，轮询端口 120 秒）
         #   L3 旧进程 90 秒未验证通过 → 经 explorer.exe 拉起（job 之外）后退场释放端口
-        #   L4 cmd 延时安全网（240 秒后 start 启动 exe；cmd 是系统进程，不受本
-        #      程序 job 连坐，且彼时杀软首次扫描早已完成）
+        #   L4 cmd 批处理安全网（每 30 秒检测端口、最长 10 分钟，未监听才补启；
+        #      cmd 是系统进程，不受本程序 job 连坐，且彼时杀软首次扫描早已完成）
         host = str(K.load_settings().get('host') or '127.0.0.1')
         if host in ('', '0.0.0.0', '::'):
             host = '127.0.0.1'
         port = int(K.load_settings().get('port') or 8777)
         latest = str(info.get('latest') or '')
-        # L4：cmd 延时安全网（先挂上，普通情况下届时端口已占用、自动退出无副作用）
+        # L4：cmd 延时安全网。写成批处理文件再启动（避开 cmd /c 内联引号转义）：
+        # 每 30 秒检测一次服务端口，最长 10 分钟；端口未监听才 start 补启，
+        # 服务恢复后空转结束。cmd 是系统进程，不受本程序 job 连坐，
+        # 且彼时杀软首次扫描早已完成。
         try:
-            net_cmd = 'ping -n 241 127.0.0.1 >nul & start "" "%s"' % exe
-            K.subprocess.Popen(['cmd', '/c', net_cmd], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
+            net_path = str(K.ROOT / 'config' / 'safety-net.cmd')
+            probe = '127.0.0.1' if host in ('', '0.0.0.0', '::') else host
+            net = (
+                '@echo off\r\n'
+                'for /L %%i in (1,1,20) do (\r\n'
+                '  ping -n 31 127.0.0.1 >nul\r\n'
+                '  netstat -ano -p TCP | findstr /C:":%d " | findstr /C:"LISTENING" >nul\r\n'
+                '  if errorlevel 1 start "" "%s"\r\n'
+                ')\r\n' % (port, exe)
+            )
+            with open(net_path, 'w', encoding='mbcs') as f:
+                f.write(net)
+            K.subprocess.Popen(['cmd', '/c', net_path], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
                                creationflags=flags, close_fds=True,
                                env={k: v for k, v in K.os.environ.items() if k != '_MEIPASS2'})
-            K.LOGGER.info('app update: delayed cmd safety net armed (240s)')
+            K.LOGGER.info('app update: cmd safety net armed (%s)', net_path)
         except Exception as exc:
             K._log_exc('app_update_safety_net', exc)
         came_up = False
