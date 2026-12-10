@@ -232,6 +232,21 @@ def _open_checked(req, timeout, max_redirects=3, proxy=None):
                 raise ValueError('重定向缺少 Location')
             url = K.urllib.parse.urljoin(url, loc)
             req = K.urllib.request.Request(url, headers=req.headers, method=req.get_method())
+            continue
+        except Exception as direct_exc:
+            # IP 固定直连失败（超时/拒绝等）：目标可能需要系统代理。
+            # 回退一次「系统代理 + 无 IP 固定」的直连方式；每跳白名单校验不变。
+            sys_proxies = K.urllib.request.getproxies() if not proxies else None
+            if not sys_proxies:
+                raise
+            try:
+                fb = K.urllib.request.build_opener(_NoRedirect(),
+                                                   K.urllib.request.ProxyHandler(sys_proxies))
+                return fb.open(req, timeout=timeout)
+            except K.urllib.error.HTTPError:
+                raise
+            except Exception:
+                raise direct_exc
     raise ValueError('重定向次数过多')
 
 def _http_get(url, timeout=12, max_bytes=2000000):
