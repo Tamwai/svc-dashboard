@@ -523,13 +523,21 @@ class Handler(BaseHTTPRequestHandler):
                         _flags = 0x08000000 | 0x00000200
                     _dn = open(_os.devnull, 'r+b')
                     if getattr(_sys, 'frozen', False):
-                        # 冻结模式：无启动链脚本，直接分离拉起新 exe，由其等待端口释放
+                        # 冻结模式：无启动链脚本，直接分离拉起新 exe，由其等待端口释放。
+                        # 同时拉一个看门狗兜底：新 exe 刚落盘时可能被杀软首次执行拦截而
+                        # 静默死亡，看门狗轮询端口，主进程没接管成功时由它接管服务。
                         _froot = _os.path.dirname(_os.path.abspath(_sys.executable))
                         _fenv = dict(_os.environ)
                         _fenv['SVC_FROZEN_RELAUNCH'] = '1'
                         _subprocess.Popen([_sys.executable], cwd=_froot,
                                           stdin=_dn, stdout=_dn, stderr=_dn,
                                           creationflags=_flags, close_fds=True, env=_fenv)
+                        _wenv = dict(_os.environ)
+                        _wenv['SVC_FROZEN_RELAUNCH'] = ''
+                        _wenv['SVC_FROZEN_WATCHDOG'] = '1'
+                        _subprocess.Popen([_sys.executable], cwd=_froot,
+                                          stdin=_dn, stdout=_dn, stderr=_dn,
+                                          creationflags=_flags, close_fds=True, env=_wenv)
                         _time.sleep(1.0)
                         _os._exit(0)
                     from app import constants as _const
@@ -899,6 +907,14 @@ def app_apply_update(info):
         dn = open(K.os.devnull, 'r+b')
         K.subprocess.Popen([exe], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
                            creationflags=flags, close_fds=True, env=env)
+        # 看门狗兜底：新 exe 刚落盘可能被杀软首次执行拦截而静默死亡；
+        # 看门狗轮询端口，主进程 2 分钟内没接管成功时由它接管服务。
+        # （新 exe 的 main() 收到 SVC_FROZEN_WATCHDOG=1 后轮询端口最长 120 秒）
+        wenv = dict(K.os.environ)
+        wenv['SVC_FROZEN_RELAUNCH'] = ''
+        wenv['SVC_FROZEN_WATCHDOG'] = '1'
+        K.subprocess.Popen([exe], cwd=str(K.ROOT), stdin=dn, stdout=dn, stderr=dn,
+                           creationflags=flags, close_fds=True, env=wenv)
         K.LOGGER.info('app update applied: v%s (%d bytes)', info.get('latest'), len(data))
         K.time.sleep(1.0)
         K.os._exit(0)

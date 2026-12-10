@@ -111,6 +111,10 @@ def _browser_urls(host, port):
 def main():
     # 冻结自更新重启：等待旧进程释放端口；顺带清理上次更新遗留的 .old
     relaunch = K.os.environ.get('SVC_FROZEN_RELAUNCH') == '1'
+    # 看门狗模式：主重启进程意外死亡（如新 exe 被杀软首次执行拦截）时兜底接管。
+    # 轮询端口最长 120 秒，端口空闲即自己成为服务；期间端口一直被占则静默退出
+    # （说明主进程正常接管或本就有实例在跑，不应重复启动）。
+    watchdog = K.os.environ.get('SVC_FROZEN_WATCHDOG') == '1'
     if getattr(K.sys, 'frozen', False):
         def _cleanup_old():
             try:
@@ -128,11 +132,14 @@ def main():
     s = K.load_settings()
     K.ensure_config_v3()
     s = K.load_settings()
-    for _ in range(40 if relaunch else 1):
+    for _ in range(40 if relaunch else (240 if watchdog else 1)):
         if not _port_in_use(s['host'], s['port']):
             break
         K.time.sleep(0.5)
     if _port_in_use(s['host'], s['port']):
+        if watchdog:
+            # 端口已被接管（主进程正常或已有实例），看门狗静默退出
+            return
         pid = _port_owner_pid(s['port'])
         print('启动失败：端口 %d 已被占用（可能已有看板实例在运行%s）。' % (s['port'], '，PID ' + pid if pid else ''))
         if pid:
