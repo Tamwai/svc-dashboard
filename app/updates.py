@@ -235,6 +235,7 @@ def _open_checked(req, timeout, max_redirects=3, proxy=None):
             continue
         except Exception as direct_exc:
             # IP 固定直连失败（超时/拒绝等）：目标可能需要系统代理。
+            K._log_exc('update_direct_connect', direct_exc)
             # 回退一次「系统代理 + 无 IP 固定」的直连方式；每跳白名单校验不变。
             sys_proxies = K.urllib.request.getproxies() if not proxies else None
             if not sys_proxies:
@@ -246,6 +247,7 @@ def _open_checked(req, timeout, max_redirects=3, proxy=None):
             except K.urllib.error.HTTPError:
                 raise
             except Exception:
+                K._log_exc('update_proxy_fallback', direct_exc)
                 raise direct_exc
     raise ValueError('重定向次数过多')
 
@@ -458,7 +460,7 @@ def apply_plugin_update(file, url, version, sha256='', dry_run=False, resolution
     except ValueError as exc:
         # ValueError 均为本函数主动抛出的受控文案，可安全透传给用户
         K._log_exc('apply_plugin_update', exc)
-        return (False, str(exc) or ('更新失败: %s' % K._exc_code(exc)), {}, [])
+        return (False, K._exc_code(exc), {}, [])
     except Exception as exc:
         K._log_exc('apply_plugin_update', exc)
         return (False, '更新失败: %s' % K._exc_code(exc), {}, [])
@@ -643,7 +645,7 @@ def apply_theme_update(tid, url, version, sha256='', dry_run=False, resolutions=
     except ValueError as exc:
         # ValueError 均为本函数主动抛出的受控文案，可安全透传给用户
         K._log_exc('apply_theme_update', exc)
-        return (False, str(exc) or ('更新失败: %s' % K._exc_code(exc)), {}, [])
+        return (False, K._exc_code(exc), {}, [])
     except Exception as exc:
         K._log_exc('apply_theme_update', exc)
         return (False, '更新失败: %s' % K._exc_code(exc), {}, [])

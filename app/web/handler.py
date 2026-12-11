@@ -820,7 +820,8 @@ def _ver_tuple(v):
     """版本号转可比较元组；解析失败按 0 处理。"""
     try:
         return tuple(int(x) for x in str(v).strip().lstrip('vV ').split('.'))
-    except Exception:
+    except Exception as exc:
+        K._log_exc('ver_tuple', exc)
         return (0,)
 
 
@@ -855,7 +856,8 @@ def _update_dl_host_ok(url):
     """更新下载仅允许 GitHub 域（含 release 资产重定向目标）。"""
     try:
         host = (K.urllib.parse.urlparse(url).hostname or '').lower().rstrip('.')
-    except Exception:
+    except Exception as exc:
+        K._log_exc('update_dl_host_ok', exc)
         return False
     return any(host == d or host.endswith('.' + d) for d in _APP_UPDATE_DL_SUFFIX)
 
@@ -911,7 +913,8 @@ def app_apply_update(info, server=None):
             if not K.os.path.exists(exe) and K.os.path.exists(exe + '.old'):
                 K.os.replace(exe + '.old', exe)
                 K.LOGGER.info('app update rolled back from .old')
-        except Exception:
+        except Exception as exc:
+            K._log_exc('app_apply_rollback', exc)
             pass
 # <<<END:S032>>>
 
@@ -941,8 +944,8 @@ def _frozen_relaunch_orchestrate(host, port, exe, latest=None, server=None):
     if server is not None:
         try:
             server.shutdown()
-        except Exception:
-            pass
+        except Exception as exc:
+            K._log_exc('frozen_relaunch_shutdown', exc)
 
     probe_url = 'http://%s:%d/api/status' % (host, port)
     deadline = _time.time() + 600.0
@@ -954,7 +957,8 @@ def _frozen_relaunch_orchestrate(host, port, exe, latest=None, server=None):
         _cfg_dir = K.ROOT / 'config'
         _os.makedirs(str(_cfg_dir), exist_ok=True)
         diag = open(str(_cfg_dir / 'relaunch.log'), 'ab')
-    except Exception:
+    except Exception as exc:
+        K._log_exc('frozen_relaunch_diag', exc)
         diag = dn
 
     def _clean_env(extra=None):

@@ -122,9 +122,9 @@ def main():
                 if K.os.path.exists(_stale):
                     K.os.remove(_stale)
                     return
-            except Exception:
+            except Exception as exc:
                 # 旧进程可能尚未退出（更新竞态），稍后重试
-                pass
+                K._log_exc('cleanup_old', exc)
             _t = K.threading.Timer(10.0, _cleanup_old)
             _t.daemon = True
             _t.start()
@@ -179,8 +179,8 @@ def main():
         try:
             from app.ui import tray as _tray
             _tray.stop()
-        except Exception:
-            pass
+        except Exception as exc:
+            K._log_exc('tray_stop', exc)
         server.shutdown()
         K.shutdown_collect_pool()
 # <<<END:S035>>>

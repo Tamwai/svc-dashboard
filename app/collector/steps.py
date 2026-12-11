@@ -493,7 +493,7 @@ def eval_step(step, ctx):
             except ValueError as exc:
                 # ValueError 为本采集器主动抛出的受控文案（如白名单拦截），可直接展示
                 K._log_exc('eval_step', exc)
-                last = {'_error': str(exc) or K._exc_code(exc), '_ms': int(round((K.time.monotonic() - started) * 1000))}
+                last = {'_error': K._exc_code(exc), '_ms': int(round((K.time.monotonic() - started) * 1000))}
             except Exception as exc:
                 K._log_exc('eval_step', exc)
                 last = {'_error': K._exc_code(exc), '_ms': int(round((K.time.monotonic() - started) * 1000))}
