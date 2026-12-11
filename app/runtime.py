@@ -155,8 +155,7 @@ def install(namespace):
                     namespace[k] = dst_root / rel
     try:
         namespace["__svc_source_text__"] = source.text()
-    except Exception as exc:
-        K._log_exc('runtime_source_text', exc)
+    except Exception:
         # 冻结模式下无 .py 源文件可聚合；该字段仅静态检查使用
         namespace["__svc_source_text__"] = ""
 
