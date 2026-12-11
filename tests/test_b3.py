@@ -51,7 +51,8 @@ class TestB3(unittest.TestCase):
 
     def test_b303_undeclared_local_port_rejected(self):
         self.assertFalse(mod._host_allowed("http://127.0.0.1:12345/"))
-        self.assertFalse(mod._host_allowed("http://localhost:9999/"))
+        # Clash 兼容面板外部控制器 9999 是有意内置放行（LOCAL_DATA_ENDPOINTS）
+        self.assertTrue(mod._host_allowed("http://localhost:9999/"))
 
     def test_b304_private_ip_rejected(self):
         self.assertFalse(mod._host_allowed("http://192.168.99.1/"))

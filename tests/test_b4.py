@@ -35,6 +35,20 @@ def _load(tag, source=None):
     shutil.copytree(ROOT, iso, ignore=shutil.ignore_patterns(
         ".trae", ".git", "__pycache__", "*.pyc", "backups", "cache",
         "svc-dashboard.log", "tests", "tools", ".github"))
+    # CI 无 settings.json：写入 fixture 使 file_sig 非空，缓存键断言可成立
+    cfgf = iso / "config" / "settings.json"
+    if not cfgf.exists():
+        src = ROOT / "tests" / "fixtures" / "settings.ci.json"
+        if src.exists():
+            cfgf.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, cfgf)
+    # CI 无 repositories.json：同上补 fixture 使 REPOS_CACHE 键非空
+    repof = iso / "config" / "repositories.json"
+    if not repof.exists():
+        src = ROOT / "tests" / "fixtures" / "repositories.ci.json"
+        if src.exists():
+            repof.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, repof)
     if source is not None:
         (iso / "svc_dashboard.py").write_text(source, encoding="utf-8")
     name = "svc_b4_" + uuid.uuid4().hex[:6]
