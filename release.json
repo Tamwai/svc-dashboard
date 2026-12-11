@@ -1,6 +1,6 @@
 {
   "version": "1.0.22",
   "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.22/svc-dashboard.exe",
-  "sha256": "3fa20ac56660ce3b356b6cad6cf8cf6da111bef5b06c71e519acc2993d8c9baf",
+  "sha256": "c3df569c3746e7d45531ee11ddb6388773d4e1b80ab3c2e19356003bc0d523a2",
   "notes": "v1.0.22：修复自动更新重启链路，先停止 HTTP 服务器再替换 exe，确保新版本能正常启动；新增 Windows 系统托盘常驻图标；右键菜单：打开看板/检查更新/重启服务/退出；默认开启"
 }
