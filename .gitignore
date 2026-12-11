@@ -1,5 +1,5 @@
 # 运行时配置与实例数据（settings、插件、主题、实例、仓库地址、各类备份）
-config/
+/config/
 
 # Python 缓存
 __pycache__/
