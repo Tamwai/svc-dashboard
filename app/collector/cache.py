@@ -69,7 +69,12 @@ def _declared_local_endpoints():
         K._log_exc('_declared_local_endpoints', exc)
         p, stamp = (None, None)
     if K._DECLARED_EPS_CACHE['mtime'] == stamp:
-        return K._DECLARED_EPS_CACHE['value']
+        # 防御：缓存初值为空集时仍须包含内置端点（文件缺失场景）
+        cached = set(K._DECLARED_EPS_CACHE['value'])
+        if not cached:
+            cached = set(K.LOCAL_DATA_ENDPOINTS)
+            K._DECLARED_EPS_CACHE['value'] = frozenset(cached)
+        return frozenset(cached)
     eps = set(K.LOCAL_DATA_ENDPOINTS)
     try:
         if p is not None:

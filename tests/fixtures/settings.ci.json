@@ -1,0 +1,23 @@
+{
+  "host": "0.0.0.0",
+  "_tray_note": "CI fixture",
+  "port": 8765,
+  "refreshMs": 5000,
+  "openBrowser": true,
+  "defaultWidth": 360,
+  "masonryMinColWidth": 280,
+  "configVersion": 3,
+  "instanceOrder": [],
+  "pluginGroupOrder": [],
+  "lanAccess": true,
+  "requireToken": true,
+  "accessTokenHash": "",
+  "allowedReadPaths": [],
+  "allowedHosts": ["ipinfo.io", "api.ipify.org", "api.open-meteo.com", "api.github.com"],
+  "requireSha256": false,
+  "allowRemotePluginEdits": false,
+  "allowLocalArbitraryCommands": false,
+  "allowLanRestart": false,
+  "tray": true,
+  "_securityMigrated": false
+}

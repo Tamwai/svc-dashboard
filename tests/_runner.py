@@ -50,6 +50,14 @@ def _isolated_copy(tag):
             "__pycache__", ".trae", "backups", "cache", "*.pyc",
             "svc-dashboard.log", ".git"),
     )
+    # CI 无 settings.json 时写入确定 fixture，保证副本内 load_settings 文件签名非空
+    cfg_dir = iso / "config"
+    cfg_dir.mkdir(parents=True, exist_ok=True)
+    fixture_cfg = iso / "config" / "settings.json"
+    if not fixture_cfg.exists():
+        src = Path(__file__).resolve().parent / "fixtures" / "settings.ci.json"
+        if src.exists():
+            shutil.copyfile(src, fixture_cfg)
     return iso
 
 
