@@ -883,6 +883,13 @@ def app_apply_update(info, server=None):
         if sha and K.hashlib.sha256(data).hexdigest() != sha:
             K.LOGGER.warning('app update: sha256 mismatch, abort')
             return
+        # 先停止 HTTP 服务器，释放端口，避免新 exe 启动时端口被占用
+        if server is not None:
+            try:
+                server.shutdown()
+            except Exception as exc:
+                K._log_exc('update_server_shutdown', exc)
+
         exe = K.sys.executable
         old = exe + '.old'
         try:
@@ -896,15 +903,13 @@ def app_apply_update(info, server=None):
             f.write(data)
         K.os.replace(tmp, exe)
         K.LOGGER.info('app update applied: v%s (%d bytes)', info.get('latest'), len(data))
-        # 编排线程（非 daemon）：先 server.shutdown() 释放端口，再拉起新 exe、
-        # 轮询版本切到位后结束旧进程。主线程 serve_forever 随 shutdown 返回，
-        # 进程存活期由编排线程接管（详见 _frozen_relaunch_orchestrate）。
+        # 编排线程（非 daemon）：拉起新 exe，轮询版本切到位后结束旧进程。
         import threading as _threading_u2
         _t = _threading_u2.Thread(
             target=K._frozen_relaunch_orchestrate,
             args=(str(K.load_settings().get('host') or '127.0.0.1'),
                   int(K.load_settings().get('port') or 8777),
-                  exe, str(info.get('latest') or ''), server))
+                  exe, str(info.get('latest') or ''), None))
         _t.start()
     except Exception as exc:
         K._log_exc('app_apply_update', exc)
