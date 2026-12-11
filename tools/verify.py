@@ -11,6 +11,13 @@ import sys
 import tomllib
 from pathlib import Path
 
+# CI（GitHub runner）默认 cp1252，打印中文会 UnicodeEncodeError；强制 UTF-8 输出
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 
 def _svc_aggregate_source(_root):
     import importlib.util as _ilu
