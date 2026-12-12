@@ -634,7 +634,7 @@ def ensure_config_v3():
 
 def save_settings(patch):
     """合并更新 settings.json，写入前备份。只接受全局设置白名单键。"""
-    allowed = ('defaultWidth', 'masonryMinColWidth', 'lanAccess', 'requireToken', 'allowedHosts', 'requireSha256', 'allowRemotePluginEdits', 'allowLocalArbitraryCommands', 'allowLanRestart', 'instanceOrder')
+    allowed = ('defaultWidth', 'masonryMinColWidth', 'lanAccess', 'requireToken', 'allowedHosts', 'requireSha256', 'allowRemotePluginEdits', 'allowLocalArbitraryCommands', 'allowLanRestart', 'instanceOrder', 'port')
     if not isinstance(patch, dict):
         K.LOGGER.warning('settings patch rejected: not an object')
         return (False, '请求必须是对象')

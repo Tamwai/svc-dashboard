@@ -65,6 +65,64 @@ def _port_owner_pid(port):
         K._log_exc('_port_owner_pid', exc)
     return ''
 
+def _pick_free_port(host, start):
+    """端口被占时从 start+1 起顺延找空闲口；顺延上限 200。找不到返回 None。"""
+    for cand in range(start + 1, min(start + 201, 65536)):
+        if not _port_in_use(host, cand):
+            return cand
+    return None
+
+def _port_owner_is_self(port):
+    """判断监听该端口的进程是否看板自身（防双开）。查不到/拿不准返回 False。
+
+    方法：取占用 PID 的命令行，命中 svc-dashboard 或 svc_dashboard 才算自家人。
+    Windows 走 PowerShell CIM；其他平台只认进程名。
+    """
+    pid = _port_owner_pid(port)
+    if not pid:
+        return False
+    try:
+        kw = dict(capture_output=True, timeout=5)
+        if os.name == 'nt':
+            kw.update(encoding='mbcs', errors='replace')
+            out = K.subprocess.run(
+                ['powershell', '-NoProfile', '-Command',
+                 "(Get-CimInstance Win32_Process -Filter \"ProcessId=%s\").CommandLine" % pid],
+                **kw).stdout or ''
+        else:
+            kw.update(text=True, encoding='utf-8', errors='replace')
+            out = K.subprocess.run(['ps', '-p', pid, '-o', 'args='], **kw).stdout or ''
+    except Exception as exc:
+        K._log_exc('_port_owner_is_self', exc)
+        return False
+    low = out.lower()
+    return ('svc-dashboard' in low) or ('svc_dashboard' in low)
+
+def _resolve_cli_port(s):
+    """命令行 --port 或环境变量 SVC_PORT 临时覆盖端口（不写回设置）。解析失败/越界返回 None。"""
+    raw = None
+    argv = K.sys.argv
+    for i, a in enumerate(argv):
+        if a == '--port' and i + 1 < len(argv):
+            raw = argv[i + 1]
+            break
+        if a.startswith('--port='):
+            raw = a.split('=', 1)[1]
+            break
+    if raw is None:
+        raw = K.os.environ.get('SVC_PORT')
+    if raw is None:
+        return None
+    try:
+        env_port = int(raw)
+    except (TypeError, ValueError):
+        print('启动提示：端口参数「%s」无效，已忽略，继续用配置端口 %d。' % (raw, s['port']))
+        return None
+    if not (1 <= env_port <= 65535):
+        print('启动提示：端口 %d 不在 1-65535 范围，已忽略，继续用配置端口 %d。' % (env_port, s['port']))
+        return None
+    return env_port
+
 def _local_ipv4_addresses():
     """取本机可用于局域网访问的 IPv4 地址（已去重、排除回环地址）。"""
     ips = []
@@ -132,21 +190,44 @@ def main():
     s = K.load_settings()
     K.ensure_config_v3()
     s = K.load_settings()
+    # 命令行 --port / 环境变量 SVC_PORT 临时覆盖端口（不写回设置文件）
+    _cli_port = _resolve_cli_port(s)
+    if _cli_port is not None and _cli_port != s['port']:
+        print('启动提示：端口已按 --port/SVC_PORT 覆盖为 %d（配置 %d 保持不变）。' % (_cli_port, s['port']))
+    effective_port = _cli_port if _cli_port is not None else s['port']
+    s['port'] = effective_port
     for _ in range(40 if relaunch else (240 if watchdog else 1)):
-        if not _port_in_use(s['host'], s['port']):
+        if not _port_in_use(s['host'], effective_port):
             break
         K.time.sleep(0.5)
-    if _port_in_use(s['host'], s['port']):
+    if _port_in_use(s['host'], effective_port):
         if watchdog:
             # 端口已被接管（主进程正常或已有实例），看门狗静默退出
             return
-        pid = _port_owner_pid(s['port'])
-        print('启动失败：端口 %d 已被占用（可能已有看板实例在运行%s）。' % (s['port'], '，PID ' + pid if pid else ''))
-        if pid:
-            print('请先关闭旧实例：在任务管理器结束 PID %s，或关闭旧的命令行窗口，然后重新启动。' % pid)
-        else:
-            print('请先关闭占用该端口的旧实例，然后重新启动。')
-        K.sys.exit(1)
+        # 占用者是看板自身=防双开，仍退出；第三方占用则顺延到空闲口继续启动
+        if _port_owner_is_self(effective_port):
+            pid = _port_owner_pid(effective_port)
+            print('启动失败：端口 %d 已被另一个看板实例占用%s，不能重复启动。' % (effective_port, '，PID ' + pid if pid else ''))
+            print('如需换端口，可用 --port <端口> 重新启动，或先关闭旧实例。')
+            K.sys.exit(1)
+        free_port = _pick_free_port(s['host'], effective_port)
+        if free_port is None:
+            pid = _port_owner_pid(effective_port)
+            print('启动失败：端口 %d 已被占用%s，且后续 200 个端口均被占用，请释放后重试。' % (effective_port, '，PID ' + pid if pid else ''))
+            K.sys.exit(1)
+        pid = _port_owner_pid(effective_port)
+        print('启动提示：端口 %d 已被其他程序占用%s，已自动改用空闲端口 %d 继续启动。' % (effective_port, '（PID ' + pid + '）' if pid else '', free_port))
+        if _cli_port is None:
+            # 覆盖来自配置端口：写回设置，下次直接用新端口（自带备份+原子写）
+            try:
+                s['port'] = free_port
+                K._write_settings(s, backup=True)
+                print('已将新端口写回配置，备份原设置文件。')
+            except Exception as exc:
+                K._log_exc('port_avoid_writeback', exc)
+                print('写回配置失败（%s），本次仍按新端口启动。' % K._exc_code(exc))
+        effective_port = free_port
+        s['port'] = effective_port
     try:
         server = DashboardServer((s['host'], s['port']), K.Handler)
     except OSError as exc:
@@ -157,7 +238,7 @@ def main():
     print('服务监控看板已启动，请在浏览器打开以下地址：')
     for ip, label in urls:
         print('  http://%s:%d/  (%s)' % (ip, s['port'], label))
-    print('监听：%s:%d（如需修改请编辑 config/settings.json 的 host/port）' % (s['host'], s['port']))
+    print('监听：%s:%d（如需修改可在界面「设置 → 服务端口」修改，重启后生效）' % (s['host'], s['port']))
     print('已启用插件：%s' % (', '.join((p.get('name', '?') for p in K.load_plugins())) or '无'))
     print('按 Ctrl+C 停止')
     if s.get('openBrowser', True) and '--no-browser' not in K.sys.argv:

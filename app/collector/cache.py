@@ -252,7 +252,7 @@ def _auth_note(ip, ok):
         if len(times) >= K.AUTH_FAIL_MAX:
             rec['locked_until'] = now + K.AUTH_LOCK_SECONDS
             K.LOGGER.warning('auth locked ip=%s fails=%d seconds=%d', ip, len(times), K.AUTH_LOCK_SECONDS)
-_SETTINGS_TYPES = {'defaultWidth': int, 'masonryMinColWidth': int, 'lanAccess': bool, 'requireToken': bool, 'allowedHosts': list, 'requireSha256': bool, 'allowRemotePluginEdits': bool, 'allowLocalArbitraryCommands': bool, 'allowLanRestart': bool, 'tray': bool, 'instanceOrder': list}
+_SETTINGS_TYPES = {'defaultWidth': int, 'masonryMinColWidth': int, 'lanAccess': bool, 'requireToken': bool, 'allowedHosts': list, 'requireSha256': bool, 'allowRemotePluginEdits': bool, 'allowLocalArbitraryCommands': bool, 'allowLanRestart': bool, 'tray': bool, 'instanceOrder': list, 'port': int}
 
 def _validate_settings_patch(patch):
     """P2-11：配置补丁类型校验；返回错误文案，空串表示通过。"""
@@ -266,6 +266,8 @@ def _validate_settings_patch(patch):
         elif expected is int:
             if type(value) is not int:
                 return '「%s」必须是整数' % key
+            if key == 'port' and not (1 <= value <= 65535):
+                return '「port」必须在 1-65535 之间'
         elif expected is list:
             if not isinstance(value, list):
                 return '「%s」必须是数组，不接受字符串' % key
