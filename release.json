@@ -1,6 +1,6 @@
 {
-  "version": "1.0.22",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.22/svc-dashboard.exe",
-  "sha256": "853ef328515bd7f2d872df0153469851b0e0db8d728eb86b66408761e5dc86f3",
-  "notes": "v1.0.22：修复自动更新重启链路，先停止 HTTP 服务器再替换 exe，确保新版本能正常启动；新增 Windows 系统托盘常驻图标；右键菜单：打开看板/检查更新/重启服务/退出；默认开启"
+  "version": "1.0.23",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.23/svc-dashboard.exe",
+  "sha256": "0bdbe19eb14d32dc9953234428a8717f0f073975230b6d106d5af0d7675e3a22",
+  "notes": "v1.0.23：启动端口被占自动顺延到空闲端口并写回配置，支持 --port/SVC_PORT 临时覆盖；界面「设置 → 服务端口」可改端口，改后重启自动打开新端口页面并跳转；修复 Windows 托盘图标不显示（64 位 ctypes 句柄声明缺失），失败写日志"
 }
