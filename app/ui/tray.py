@@ -3,11 +3,18 @@
 
 仅在 Windows (sys.platform == 'win32') 且冻结/非冻结均可运行；非 Windows 平台所有函数为空操作。
 托盘在独立 daemon 线程内运行消息循环，不阻塞主服务线程。
+
+64 位 ctypes 坑（2026-12-12 修复）：wintypes 无 HCURSOR 属性；且所有 Win32 调用若不声明
+argtypes/restype，HWND/HICON/HINSTANCE 等指针会被默认 c_int 截断，导致建窗/注册图标静默失败。
+此类失败必须写日志，否则托盘起不来却查不到任何线索。
 """
 
 import os
 import sys
 import threading
+import logging
+
+LOGGER = logging.getLogger('svc_dashboard')
 
 _TRAY_ENABLED = False
 _TRAY_THREAD = None
@@ -39,6 +46,47 @@ def stop():
     _STOP_EVENT.set()
 
 
+def _declare_win32(user32, shell32, kernel32, ctypes, wintypes):
+    """补齐 Win32 API 的 64 位指针声明。
+
+    不声明的话 ctypes 默认按 c_int 处理返回值，HWND/HICON/HINSTANCE 这类
+    64 位指针会被截断，Shell_NotifyIcon 注册图标会静默失败。
+    """
+    kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
+    kernel32.GetModuleHandleW.restype = wintypes.HINSTANCE
+    user32.LoadIconW.argtypes = [wintypes.HINSTANCE, ctypes.c_uint]
+    user32.LoadIconW.restype = wintypes.HICON
+    user32.LoadCursorW.argtypes = [wintypes.HINSTANCE, ctypes.c_uint]
+    user32.LoadCursorW.restype = wintypes.HANDLE
+    user32.RegisterClassW.argtypes = [ctypes.c_void_p]
+    user32.RegisterClassW.restype = wintypes.ATOM
+    user32.CreateWindowExW.argtypes = [
+        wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD,
+        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        wintypes.HWND, wintypes.HMENU, wintypes.HINSTANCE, ctypes.c_void_p]
+    user32.CreateWindowExW.restype = wintypes.HWND
+    user32.DefWindowProcW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    user32.DefWindowProcW.restype = ctypes.c_ssize_t
+    user32.PeekMessageW.argtypes = [ctypes.c_void_p, wintypes.HWND, wintypes.UINT, wintypes.UINT, wintypes.UINT]
+    user32.TranslateMessage.argtypes = [ctypes.c_void_p]
+    user32.DispatchMessageW.argtypes = [ctypes.c_void_p]
+    user32.CreatePopupMenu.argtypes = []
+    user32.CreatePopupMenu.restype = wintypes.HMENU
+    user32.AppendMenuW.argtypes = [wintypes.HMENU, wintypes.UINT, ctypes.c_uint, wintypes.LPCWSTR]
+    user32.TrackPopupMenu.argtypes = [wintypes.HMENU, wintypes.UINT, ctypes.c_int, ctypes.c_int,
+                                      ctypes.c_int, wintypes.HWND, ctypes.c_void_p]
+    user32.TrackPopupMenu.restype = ctypes.c_int
+    user32.GetCursorPos.argtypes = [ctypes.c_void_p]
+    user32.MessageBoxW.argtypes = [wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.UINT]
+    user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+    user32.DestroyWindow.argtypes = [wintypes.HWND]
+    user32.UnregisterClassW.argtypes = [wintypes.LPCWSTR, wintypes.HINSTANCE]
+    user32.PostQuitMessage.argtypes = [ctypes.c_int]
+    shell32.ExtractIconExW.argtypes = [wintypes.LPCWSTR, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, wintypes.UINT]
+    shell32.Shell_NotifyIconW.argtypes = [wintypes.DWORD, ctypes.c_void_p]
+    shell32.Shell_NotifyIconW.restype = wintypes.BOOL
+
+
 def _run(host, port, version, on_exit):
     if not _is_windows():
         return
@@ -48,6 +96,7 @@ def _run(host, port, version, on_exit):
         user32 = ctypes.windll.user32
         shell32 = ctypes.windll.shell32
         kernel32 = ctypes.windll.kernel32
+        _declare_win32(user32, shell32, kernel32, ctypes, wintypes)
 
         WM_USER = 0x0400
         WM_COMMAND = 0x0111
@@ -82,7 +131,7 @@ def _run(host, port, version, on_exit):
                 ("cbWndExtra", ctypes.c_int),
                 ("hInstance", wintypes.HINSTANCE),
                 ("hIcon", wintypes.HICON),
-                ("hCursor", wintypes.HCURSOR),
+                ("hCursor", wintypes.HANDLE),
                 ("hbrBackground", wintypes.HBRUSH),
                 ("lpszMenuName", wintypes.LPCWSTR),
                 ("lpszClassName", wintypes.LPCWSTR),
@@ -117,10 +166,12 @@ def _run(host, port, version, on_exit):
             small = wintypes.HICON()
             shell32.ExtractIconExW(sys.executable, 0, ctypes.byref(large), ctypes.byref(small), 1)
             hicon = small.value or large.value
-        except Exception:
+        except Exception as exc:
+            LOGGER.debug('tray extract icon skipped code=E-%s', type(exc).__name__)
             hicon = None
         if not hicon:
             hicon = user32.LoadIconW(0, 32512)  # IDI_APPLICATION
+            LOGGER.debug('tray using fallback icon hicon=%s', hicon)
 
         class_name = "svc_dashboard_tray_%d" % os.getpid()
         wndproc_ref = {"cb": None}
@@ -142,21 +193,20 @@ def _run(host, port, version, on_exit):
                         try:
                             import webbrowser
                             webbrowser.open("http://%s:%d/" % (host if host not in ("", "0.0.0.0", "::") else "127.0.0.1", port))
-                        except Exception:
-                            pass
+                        except Exception as exc:
+                            LOGGER.warning('tray open failed code=E-%s', type(exc).__name__)
                     elif cmd == ID_UPDATE:
                         try:
                             import webbrowser
                             webbrowser.open("http://%s:%d/" % (host if host not in ("", "0.0.0.0", "::") else "127.0.0.1", port))
-                        except Exception:
-                            pass
+                        except Exception as exc:
+                            LOGGER.warning('tray update-open failed code=E-%s', type(exc).__name__)
                     elif cmd == ID_RESTART:
                         # trigger restart via the dashboard API is complex; just notify
                         try:
-                            import ctypes as _c
                             user32.MessageBoxW(hwnd, "请在看板页面执行「程序更新 → 重启」", "svc-dashboard", 0)
-                        except Exception:
-                            pass
+                        except Exception as exc:
+                            LOGGER.warning('tray restart-dialog failed code=E-%s', type(exc).__name__)
                     elif cmd == ID_EXIT:
                         nid = NOTIFYICONDATAW()
                         nid.cbSize = ctypes.sizeof(nid)
@@ -167,14 +217,14 @@ def _run(host, port, version, on_exit):
                         if callable(on_exit):
                             try:
                                 on_exit()
-                            except Exception:
-                                pass
+                            except Exception as exc:
+                                LOGGER.warning('tray on_exit failed code=E-%s', type(exc).__name__)
                 elif lparam == WM_LBUTTONUP:
                     try:
                         import webbrowser
                         webbrowser.open("http://%s:%d/" % (host if host not in ("", "0.0.0.0", "::") else "127.0.0.1", port))
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        LOGGER.warning('tray click-open failed code=E-%s', type(exc).__name__)
                 return 0
             if msg == WM_DESTROY:
                 user32.PostQuitMessage(0)
@@ -198,12 +248,14 @@ def _run(host, port, version, on_exit):
         wc.lpszClassName = class_name
         atom = user32.RegisterClassW(ctypes.byref(wc))
         if not atom:
+            LOGGER.warning('tray RegisterClassW failed err=%s', ctypes.get_last_error())
             return
 
         hwnd = user32.CreateWindowExW(
             0, class_name, "svc-dashboard-tray", WS_OVERLAPPED,
             0, 0, 0, 0, HWND_MESSAGE, None, hinst, None)
         if not hwnd:
+            LOGGER.warning('tray CreateWindowExW failed err=%s', ctypes.get_last_error())
             user32.UnregisterClassW(class_name, hinst)
             return
 
@@ -218,9 +270,11 @@ def _run(host, port, version, on_exit):
         nid.szTip = tip[:127]
         ok = shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid))
         if not ok:
+            LOGGER.warning('tray Shell_NotifyIconW NIM_ADD failed err=%s', ctypes.get_last_error())
             user32.DestroyWindow(hwnd)
             user32.UnregisterClassW(class_name, hinst)
             return
+        LOGGER.info('tray icon registered hwnd=%s tip=%s', hwnd, tip)
 
         # message loop
         msg = wintypes.MSG()
@@ -244,8 +298,9 @@ def _run(host, port, version, on_exit):
         shell32.Shell_NotifyIconW(NIM_DELETE, ctypes.byref(nid2))
         user32.DestroyWindow(hwnd)
         user32.UnregisterClassW(class_name, hinst)
-    except Exception:
-        pass
+        LOGGER.info('tray icon removed')
+    except Exception as exc:
+        LOGGER.warning('tray _run exception code=E-%s', type(exc).__name__, exc_info=True)
 
 
 def is_supported():
