@@ -4,10 +4,10 @@
     {
       "id": "token",
       "type": "command",
-      "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; Write-Output $env:SVC_VNT_TOKEN",
+      "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $t='{{vars.vntToken}}'; if(-not $t){ $f=Join-Path $env:APPDATA 'com.vnt.desktop\\web_access.toml'; if(Test-Path -LiteralPath $f){ $m=Select-String -LiteralPath $f -Pattern '^\\s*token\\s*=\\s*\\\"([^\\\"]+)\\\"'; if($m){$t=$m.Matches[0].Groups[1].Value} } }; Write-Output $t",
       "parse": "text",
       "regex": "^\\s*(\\S+)\\s*$",
-      "cache": 86400
+      "cache": 30
     },
     {
       "id": "inst",
@@ -63,7 +63,7 @@
     {
       "id": "onlineNames",
       "type": "command",
-      "cmd": "$tok=$env:SVC_VNT_TOKEN; $h=@{Authorization=\"Bearer $tok\"}; $ins=Invoke-RestMethod 'http://{{vars.vntHost}}:{{vars.vntHostPort}}/api/instances' -Headers $h; $fn=$ins.data[0].file_name; $ps=Invoke-RestMethod ('http://{{vars.vntHost}}:{{vars.vntHostPort}}/api/peers?file_name='+[uri]::EscapeDataString($fn)) -Headers $h; ($ps.data|Where-Object{$_.online}|ForEach-Object{$_.name+'('+$_.ip+')'}) -join '、'",
+      "cmd": "$tok='{{vars.vntToken}}'; if(-not $tok){ $f=Join-Path $env:APPDATA 'com.vnt.desktop\\web_access.toml'; if(Test-Path -LiteralPath $f){ $m=Select-String -LiteralPath $f -Pattern '^\\s*token\\s*=\\s*\\\"([^\\\"]+)\\\"'; if($m){$tok=$m.Matches[0].Groups[1].Value} } }; $h=@{Authorization=\"Bearer $tok\"}; $ins=Invoke-RestMethod 'http://{{vars.vntHost}}:{{vars.vntHostPort}}/api/instances' -Headers $h; $fn=$ins.data[0].file_name; $ps=Invoke-RestMethod ('http://{{vars.vntHost}}:{{vars.vntHostPort}}/api/peers?file_name='+[uri]::EscapeDataString($fn)) -Headers $h; ($ps.data|Where-Object{$_.online}|ForEach-Object{$_.name+'('+$_.ip+')'}) -join '、'",
       "parse": "text",
       "cache": 30
     }
@@ -157,7 +157,8 @@
   },
   "vars": {
     "vntHost": "127.0.0.1",
-    "vntHostPort": 19099
+    "vntHostPort": 19099,
+    "vntToken": ""
   },
   "inputs": [
     {
@@ -174,6 +175,14 @@
       "type": "number",
       "default": 19099,
       "hint": "服务监听端口，按实际填写"
+    },
+    {
+      "key": "vntToken",
+      "label": "VNT 访问 Token",
+      "type": "password",
+      "default": "",
+      "placeholder": "留空自动读取本机 web_access.toml",
+      "hint": "VNT Web 面板的 token；留空则自动从 VNT 桌面版配置读取"
     }
   ]
 }

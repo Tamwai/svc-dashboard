@@ -249,6 +249,7 @@
  "_regex_flags": "app/collector/pipeline.py",
  "_render_cache_key": "app/collector/cache.py",
  "_repo_registry_base": "app/updates.py",
+ "_repair_known_queries": "app/theme/themes.py",
  "_repo_url_ok": "app/collector/cache.py",
  "_resolve_cli_port": "app/web/server.py",
  "_resolve_host_ips": "app/collector/cache.py",

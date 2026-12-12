@@ -611,12 +611,111 @@ def _cleanup_v2(settings, expected_cards, backup_dir):
     settings.pop('pluginOrder', None)
     K._write_settings(settings, backup=True)
 
+_QUERY_REPAIR_VERSION = 3
+_TOKEN_READ_PS = (
+    "$t='{{vars.vntToken}}'; if(-not $t){ "
+    "$f=Join-Path $env:APPDATA 'com.vnt.desktop\\web_access.toml'; "
+    "if(Test-Path -LiteralPath $f){ "
+    "$m=Select-String -LiteralPath $f -Pattern '^\\s*token\\s*=\\s*\\\"([^\\\"]+)\\\"'; "
+    "if($m){$t=$m.Matches[0].Groups[1].Value} } }; Write-Output $t"
+)
+_VNT_ONLINE_PS = (
+    "$tok='{{vars.vntToken}}'; if(-not $tok){ "
+    "$f=Join-Path $env:APPDATA 'com.vnt.desktop\\web_access.toml'; "
+    "if(Test-Path -LiteralPath $f){ "
+    "$m=Select-String -LiteralPath $f -Pattern '^\\s*token\\s*=\\s*\\\"([^\\\"]+)\\\"'; "
+    "if($m){$tok=$m.Matches[0].Groups[1].Value} } }; "
+    "$h=@{Authorization=\"Bearer $tok\"}; "
+    "$ins=Invoke-RestMethod 'http://{{vars.vntHost}}:{{vars.vntHostPort}}/api/instances' -Headers $h; "
+    "$fn=$ins.data[0].file_name; "
+    "$ps=Invoke-RestMethod ('http://{{vars.vntHost}}:{{vars.vntHostPort}}/api/peers?file_name='+[uri]::EscapeDataString($fn)) -Headers $h; "
+    "($ps.data|Where-Object{$_.online}|ForEach-Object{$_.name+'('+$_.ip+')'}) -join '、'"
+)
+_RUSTDESK_ID_PS = "& 'C:\\Program Files\\RustDesk\\RustDesk.exe' --get-id 2>&1 | Out-String"
+
+def _repair_known_queries():
+    """按本地插件模板刷新已知查询定义（rustdesk.id / vnt.token / vnt.onlineNames）。
+
+    只改 command/definition 与缓存秒数，保留用户给查询设的 params；
+    用 settings._queryRepair 标记避免每次启动重复写盘。自动更新只替换 exe，
+    本机 queries.json 仍是旧定义，这一步让老实例升级后也能拿到修复。
+    """
+    settings = K.load_settings()
+    if int(settings.get('_queryRepair') or 0) >= _QUERY_REPAIR_VERSION:
+        return False
+    mapping = (
+        ('rustdesk.id', None, _RUSTDESK_ID_PS),
+        ('vnt.token', _TOKEN_READ_PS, '^\\s*(\\S+)\\s*$'),
+        ('vnt.onlineNames', _VNT_ONLINE_PS, None),
+    )
+    data = K.load_queries()
+    qs = data.get('queries') or {}
+    changed = []
+    for qid, cmd, extra in mapping:
+        # 老实例用 vnt.token / vnt.onlineNames；仓库声明用 .env 后缀，两者都要覆盖
+        candidates = [qid, qid + '.env'] if qid.startswith('vnt.') else [qid]
+        for target_id in candidates:
+            q = qs.get(target_id)
+            if not isinstance(q, dict) or str(q.get('type') or 'command') != 'command':
+                continue
+            old = q.get('definition', {}).get('cmd') or ''
+            if qid == 'rustdesk.id':
+                # 保留本机已有的自动探测命令：纠正丢弃 stderr 的重定向，
+                # 并用 Out-String 等待其异步输出（直接赋值捕获会拿到空串）
+                new = old.replace('2>$null', '2>&1') if old else extra
+                if '2>&1' not in new and '--get-id' in new:
+                    new = new.replace('--get-id', '--get-id 2>&1')
+                if '--get-id' in new and 'Out-String' not in new:
+                    new = new.replace('--get-id 2>&1', '--get-id 2>&1 | Out-String')
+                if not new:
+                    new = extra
+            else:
+                new = cmd
+            if new != old or q.get('command') != new:
+                q.setdefault('definition', {})['cmd'] = new
+                q['command'] = new
+                changed.append(target_id)
+            if qid == 'vnt.token':
+                q['definition']['regex'] = extra
+                if int(q.get('cacheSeconds') or 0) > 60:
+                    q['cacheSeconds'] = 30
+    if changed:
+        K.save_queries(data)
+    # 已有卡片是旧版派生的，补上 vntToken 输入声明，保证升级后界面可见
+    try:
+        for cp in sorted(K.CARDS_DIR.glob('*.json')):
+            card = K._read_json_file(cp)
+            if not isinstance(card, dict):
+                continue
+            base = card.get('baseDefinition')
+            if not isinstance(base, dict) or str(base.get('id')) != 'vnt':
+                continue
+            ins = base.get('inputs') or []
+            if any(isinstance(x, dict) and x.get('key') == 'vntToken' for x in ins):
+                continue
+            ins.append({'key': 'vntToken', 'label': 'VNT 访问 Token', 'type': 'password',
+                        'default': '', 'placeholder': '留空自动读取本机 web_access.toml',
+                        'hint': 'VNT Web 面板的 token；留空则自动从 VNT 桌面版配置读取'})
+            base['inputs'] = ins
+            if isinstance(base.get('vars'), dict) and 'vntToken' not in base['vars']:
+                base['vars']['vntToken'] = ''
+            card['baseDefinition'] = base
+            K.save_card(card, backup=True)
+            K.LOGGER.info('card input repaired: %s', cp.name)
+    except Exception as exc:
+        K._log_exc('_repair_known_queries.card', exc)
+    settings['_queryRepair'] = _QUERY_REPAIR_VERSION
+    K._write_settings(settings, backup=True)
+    K.LOGGER.info('query definitions repaired: %s', ', '.join(sorted(set(changed))))
+    return True
+
 def ensure_config_v3():
     try:
         settings = K.load_settings()
         settings, _order_audit = K._merge_legacy_order(settings)
         has_cards = K.CARDS_DIR.exists() and any(K.CARDS_DIR.glob('*.json'))
         if settings.get('configVersion') == K.CONFIG_VERSION and has_cards:
+            _repair_known_queries()
             if _order_audit['changed']:
                 K._write_settings(settings, backup=True)
             return False

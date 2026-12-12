@@ -4,7 +4,7 @@
     {
       "id": "id",
       "type": "command",
-      "cmd": "$exe=('{{vars.rustdeskExe}}'); if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $c=Get-Command RustDesk.exe -ErrorAction SilentlyContinue; if($c -and $c.Source){$exe=$c.Source} }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $h=@((Join-Path $env:ProgramFiles 'RustDesk\\RustDesk.exe'),(Join-Path ${env:ProgramFiles(x86)} 'RustDesk\\RustDesk.exe')); foreach($p in $h){ if($p -and (Test-Path -LiteralPath $p)){$exe=$p;break} } }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ Write-Output 'RUSTDESK_NOT_INSTALLED'; exit 0 }; $id=(& $exe --get-id 2>$null); Write-Output $id",
+      "cmd": "$exe=('{{vars.rustdeskExe}}'); if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $c=Get-Command RustDesk.exe -ErrorAction SilentlyContinue; if($c -and $c.Source){$exe=$c.Source} }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ $h=@((Join-Path $env:ProgramFiles 'RustDesk\\RustDesk.exe'),(Join-Path ${env:ProgramFiles(x86)} 'RustDesk\\RustDesk.exe')); foreach($p in $h){ if($p -and (Test-Path -LiteralPath $p)){$exe=$p;break} } }; if(-not $exe -or -not (Test-Path -LiteralPath $exe)){ Write-Output 'RUSTDESK_NOT_INSTALLED'; exit 0 }; $id=(& $exe --get-id 2>&1 | Out-String); Write-Output $id",
       "parse": "text",
       "regex": "\\b(\\d{6,15})\\b",
       "cache": 30

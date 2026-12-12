@@ -59,23 +59,79 @@ def _render_cache_key():
     return tuple(parts)
 
 def _declared_local_endpoints():
-    """显式放行端点 = 内置本机服务端口 ∪ config/queries.json 声明的 http 查询 (host, port)。
-    按文件 mtime 缓存，避免每次请求重复读盘。
+    """显式放行端点 = 内置本机端点 ∪ queries.json 声明的 http 查询端点
+    ∪ 卡片/插件 vars 里显式填写的 http(s) 地址。
+
+    变量占位符 {{vars.key}} 会先用卡片 vars（含 overlay 的 vars/xxx 键）的
+    实际值替换，再做解析；因此界面上把 baseUrl 从 127.0.0.1 改成网关地址后，
+    无需手动加白名单即可放行。按 queries/cards/plugins 的文件签名缓存。
     """
-    try:
-        p = K.ROOT / 'config' / 'queries.json'
-        stamp = p.stat().st_mtime_ns
-    except Exception as exc:
-        K._log_exc('_declared_local_endpoints', exc)
-        p, stamp = (None, None)
-    if K._DECLARED_EPS_CACHE['mtime'] == stamp:
-        # 防御：缓存初值为空集时仍须包含内置端点（文件缺失场景）
+    cfg = K.ROOT / 'config'
+    p = cfg / 'queries.json'
+    def _card_files(base):
+        try:
+            return sorted(base.rglob('*.json')) if base.exists() else []
+        except Exception as exc:
+            K._log_exc('_declared_local_endpoints.card_files', exc)
+            return []
+    card_files = _card_files(cfg / 'cards') + _card_files(cfg / 'plugins')
+    stamp_parts = []
+    for f in [p] + card_files:
+        try:
+            st = f.stat()
+            stamp_parts.append((str(f), st.st_mtime_ns, st.st_size))
+        except Exception as exc:
+            K._log_exc('_declared_local_endpoints.stamp', exc)
+    stamp = tuple(stamp_parts) if stamp_parts else None
+    if stamp is not None and K._DECLARED_EPS_CACHE['mtime'] == stamp:
         cached = set(K._DECLARED_EPS_CACHE['value'])
         if not cached:
             cached = set(K.LOCAL_DATA_ENDPOINTS)
             K._DECLARED_EPS_CACHE['value'] = frozenset(cached)
         return frozenset(cached)
     eps = set(K.LOCAL_DATA_ENDPOINTS)
+    var_sets = []
+    for f in card_files:
+        try:
+            d = K.json.loads(f.read_text(encoding='utf-8'))
+        except Exception as exc:
+            K._log_exc('_declared_local_endpoints.read_card', exc)
+            continue
+        if not isinstance(d, dict):
+            continue
+        merged = {}
+        for src in (d.get('baseDefinition'), d.get('_base'), d.get('_default'), d):
+            if isinstance(src, dict) and isinstance(src.get('vars'), dict):
+                merged.update(src['vars'])
+        ov = d.get('overlay')
+        if isinstance(ov, dict):
+            for k, v in ov.items():
+                if str(k).startswith('vars/'):
+                    merged[str(k)[5:]] = v
+        if merged:
+            var_sets.append(merged)
+    def _add_url(raw):
+        if not isinstance(raw, str):
+            return
+        s = raw.strip()
+        if not s.lower().startswith(('http://', 'https://')):
+            return
+        try:
+            pr = K.urllib.parse.urlparse(s)
+            h = (pr.hostname or '').lower().rstrip('.')
+            if h:
+                eps.add((h, pr.port or (443 if pr.scheme.lower() == 'https' else 80)))
+        except Exception as exc:
+            K._log_exc('_declared_local_endpoints.add_url', exc)
+    # vars 里直接填写的 http(s) 地址（如 shellclash.baseUrl）
+    for vs in var_sets:
+        for v in vs.values():
+            if isinstance(v, str):
+                _add_url(v)
+            elif isinstance(v, list):
+                for x in v:
+                    _add_url(x)
+    # queries.json 里的 URL 模板：用 vars 实际值替换后再解析
     try:
         if p is not None:
             d = K.json.loads(p.read_text(encoding='utf-8'))
@@ -86,19 +142,17 @@ def _declared_local_endpoints():
                 if not isinstance(x, dict) or str(x.get('type') or 'http').lower() != 'http':
                     continue
                 u = x.get('url') or x.get('target') or ''
-                for s in u if isinstance(u, list) else [u]:
-                    if not isinstance(s, str):
+                for raw in u if isinstance(u, list) else [u]:
+                    if not isinstance(raw, str):
                         continue
-                    s = K.re.sub('\\{\\{.*?\\}\\}', '', s)
-                    if not s.lower().startswith(('http://', 'https://')):
-                        continue
-                    pr = K.urllib.parse.urlparse(s)
-                    h = (pr.hostname or '').lower().rstrip('.')
-                    if h:
-                        eps.add((h, pr.port or (443 if pr.scheme.lower() == 'https' else 80)))
+                    for vs in [{}] + var_sets:
+                        s = raw
+                        for k, v in vs.items():
+                            s = s.replace('{{vars.' + str(k) + '}}', str(v))
+                        s = K.re.sub('\\{\\{.*?\\}\\}', '', s)
+                        _add_url(s)
     except Exception as exc:
         K._log_exc('_declared_local_endpoints', exc)
-        pass
     K._DECLARED_EPS_CACHE['mtime'] = stamp
     K._DECLARED_EPS_CACHE['value'] = frozenset(eps)
     return frozenset(eps)

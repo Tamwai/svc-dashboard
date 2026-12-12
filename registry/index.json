@@ -146,10 +146,10 @@
       "id": "rustdesk",
       "file": "rustdesk.json",
       "name": "RustDesk",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "",
       "category": "",
-      "sha256": "2ee20df169e2dbdca3594616cd22b6c84a87ca5125e282cea70882723e7a888b",
+      "sha256": "bffc44bf8b9c92b2fe4f59a602ef097a81aa7358a3c7866b38a162b78e5f1708",
       "url": "plugins/rustdesk.json"
     },
     {
@@ -206,10 +206,10 @@
       "id": "vnt",
       "file": "vnt.json",
       "name": "VNT 组网",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "",
       "category": "",
-      "sha256": "790dbd325249b9477faf851b2149478341e62e8027f6716e43bb96ae5e8dc705",
+      "sha256": "bba4e46f1a30f355ee160f6c393ea68727cb03b29f42aba029667b5a29cbb566",
       "url": "plugins/vnt/vnt.json"
     },
     {

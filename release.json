@@ -1,6 +1,6 @@
 {
-  "version": "1.0.23",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.23/svc-dashboard.exe",
-  "sha256": "0bdbe19eb14d32dc9953234428a8717f0f073975230b6d106d5af0d7675e3a22",
-  "notes": "v1.0.23：启动端口被占自动顺延到空闲端口并写回配置，支持 --port/SVC_PORT 临时覆盖；界面「设置 → 服务端口」可改端口，改后重启自动打开新端口页面并跳转；修复 Windows 托盘图标不显示（64 位 ctypes 句柄声明缺失），失败写日志"
+  "version": "1.0.24",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.24/svc-dashboard.exe",
+  "sha256": "01f2ecda05ce5b3872055c438a6e4838f89ccdc1eb3857f4117a182fbba154c7",
+  "notes": "v1.0.24：允许访问主机自动纳入卡片里填的地址（Clash 网关地址无需手加白名单），设置里新增白名单输入框；VNT token 支持界面填写或自动读取 web_access.toml；RustDesk ID 取数修复 stderr 丢失与异步输出；老实例升级自动修补查询定义"
 }
