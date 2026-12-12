@@ -4,7 +4,7 @@
     {
       "id": "key",
       "type": "command",
-      "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; Write-Output $env:SVC_SYNCTHING_APIKEY",
+      "cmd": "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $k='{{vars.syncthingApiKey}}'; if(-not $k){ $paths=@((Join-Path $env:LOCALAPPDATA 'Syncthing\\config.xml'),(Join-Path $env:APPDATA 'Syncthing\\config.xml'),(Join-Path $env:USERPROFILE '.config\\syncthing\\config.xml')); foreach($f in $paths){ if(Test-Path -LiteralPath $f){ $m=Select-String -LiteralPath $f -Pattern '<apikey>([^<]+)</apikey>'; if($m){ $k=$m.Matches[0].Groups[1].Value.Trim(); break } } } }; Write-Output $k",
       "parse": "text",
       "regex": "^\\s*(\\S+)\\s*$",
       "cache": 86400
@@ -177,7 +177,7 @@
     }
   ],
   "full": false,
-  "version": "1.1.1",
+  "version": "1.2.1",
   "source": "https://raw.githubusercontent.com/Tamwai/svc-dashboard/main/registry/plugins/syncthing.json",
   "id": "syncthing",
   "enabled": true,
@@ -186,7 +186,8 @@
   },
   "vars": {
     "syncthingHost": "127.0.0.1",
-    "syncthingHostPort": 8384
+    "syncthingHostPort": 8384,
+    "syncthingApiKey": ""
   },
   "inputs": [
     {
@@ -203,6 +204,14 @@
       "type": "number",
       "default": 8384,
       "hint": "服务监听端口，按实际填写"
+    },
+    {
+      "key": "syncthingApiKey",
+      "label": "Syncthing API Key",
+      "type": "password",
+      "default": "",
+      "placeholder": "留空自动读取 config.xml",
+      "hint": "Syncthing 设置→常规→API 密钥；留空则自动从本机 config.xml 读取"
     }
   ]
 }

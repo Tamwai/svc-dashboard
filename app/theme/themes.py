@@ -611,7 +611,18 @@ def _cleanup_v2(settings, expected_cards, backup_dir):
     settings.pop('pluginOrder', None)
     K._write_settings(settings, backup=True)
 
-_QUERY_REPAIR_VERSION = 3
+_QUERY_REPAIR_VERSION = 4
+_SYNCTHING_KEY_PS = (
+    "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; "
+    "$k='{{vars.syncthingApiKey}}'; if(-not $k){ "
+    "$paths=@((Join-Path $env:LOCALAPPDATA 'Syncthing\\config.xml'),"
+    "(Join-Path $env:APPDATA 'Syncthing\\config.xml'),"
+    "(Join-Path $env:USERPROFILE '.config\\syncthing\\config.xml')); "
+    "foreach($f in $paths){ if(Test-Path -LiteralPath $f){ "
+    "$m=Select-String -LiteralPath $f -Pattern '<apikey>([^<]+)</apikey>'; "
+    "if($m){ $k=$m.Matches[0].Groups[1].Value.Trim(); break } } } }; "
+    "Write-Output $k"
+)
 _TOKEN_READ_PS = (
     "$t='{{vars.vntToken}}'; if(-not $t){ "
     "$f=Join-Path $env:APPDATA 'com.vnt.desktop\\web_access.toml'; "
@@ -634,7 +645,7 @@ _VNT_ONLINE_PS = (
 _RUSTDESK_ID_PS = "& 'C:\\Program Files\\RustDesk\\RustDesk.exe' --get-id 2>&1 | Out-String"
 
 def _repair_known_queries():
-    """按本地插件模板刷新已知查询定义（rustdesk.id / vnt.token / vnt.onlineNames）。
+    """按本地插件模板刷新已知查询定义（rustdesk.id / vnt.token / vnt.onlineNames / syncthing.key）。
 
     只改 command/definition 与缓存秒数，保留用户给查询设的 params；
     用 settings._queryRepair 标记避免每次启动重复写盘。自动更新只替换 exe，
@@ -647,13 +658,19 @@ def _repair_known_queries():
         ('rustdesk.id', None, _RUSTDESK_ID_PS),
         ('vnt.token', _TOKEN_READ_PS, '^\\s*(\\S+)\\s*$'),
         ('vnt.onlineNames', _VNT_ONLINE_PS, None),
+        ('syncthing.key', _SYNCTHING_KEY_PS, '^\\s*(\\S+)\\s*$'),
     )
     data = K.load_queries()
     qs = data.get('queries') or {}
     changed = []
     for qid, cmd, extra in mapping:
-        # 老实例用 vnt.token / vnt.onlineNames；仓库声明用 .env 后缀，两者都要覆盖
-        candidates = [qid, qid + '.env'] if qid.startswith('vnt.') else [qid]
+        # 老实例用不带后缀的 id；仓库声明可能带 .env / .2.env 后缀，都要覆盖
+        if qid.startswith('vnt.'):
+            candidates = [qid, qid + '.env']
+        elif qid == 'syncthing.key':
+            candidates = [qid, qid + '.env', qid + '.2.env']
+        else:
+            candidates = [qid]
         for target_id in candidates:
             q = qs.get(target_id)
             if not isinstance(q, dict) or str(q.get('type') or 'command') != 'command':
@@ -675,33 +692,40 @@ def _repair_known_queries():
                 q.setdefault('definition', {})['cmd'] = new
                 q['command'] = new
                 changed.append(target_id)
-            if qid == 'vnt.token':
+            if qid in ('vnt.token', 'syncthing.key'):
                 q['definition']['regex'] = extra
-                if int(q.get('cacheSeconds') or 0) > 60:
-                    q['cacheSeconds'] = 30
     if changed:
         K.save_queries(data)
-    # 已有卡片是旧版派生的，补上 vntToken 输入声明，保证升级后界面可见
+    # 已有卡片是旧版派生的，补上 token/key 输入声明，保证升级后界面可见
+    card_inputs = {
+        'vnt': ('vntToken', 'VNT 访问 Token', '留空自动读取本机 web_access.toml',
+                'VNT Web 面板的 token；留空则自动从 VNT 桌面版配置读取'),
+        'syncthing': ('syncthingApiKey', 'Syncthing API Key', '留空自动读取 config.xml',
+                      'Syncthing 设置→常规→API 密钥；留空则自动从本机 config.xml 读取'),
+    }
     try:
         for cp in sorted(K.CARDS_DIR.glob('*.json')):
             card = K._read_json_file(cp)
             if not isinstance(card, dict):
                 continue
             base = card.get('baseDefinition')
-            if not isinstance(base, dict) or str(base.get('id')) != 'vnt':
+            if not isinstance(base, dict):
                 continue
+            spec = card_inputs.get(str(base.get('id')))
+            if not spec:
+                continue
+            ckey, clabel, cph, chint = spec
             ins = base.get('inputs') or []
-            if any(isinstance(x, dict) and x.get('key') == 'vntToken' for x in ins):
+            if any(isinstance(x, dict) and x.get('key') == ckey for x in ins):
                 continue
-            ins.append({'key': 'vntToken', 'label': 'VNT 访问 Token', 'type': 'password',
-                        'default': '', 'placeholder': '留空自动读取本机 web_access.toml',
-                        'hint': 'VNT Web 面板的 token；留空则自动从 VNT 桌面版配置读取'})
+            ins.append({'key': ckey, 'label': clabel, 'type': 'password',
+                        'default': '', 'placeholder': cph, 'hint': chint})
             base['inputs'] = ins
-            if isinstance(base.get('vars'), dict) and 'vntToken' not in base['vars']:
-                base['vars']['vntToken'] = ''
+            if isinstance(base.get('vars'), dict) and ckey not in base['vars']:
+                base['vars'][ckey] = ''
             card['baseDefinition'] = base
             K.save_card(card, backup=True)
-            K.LOGGER.info('card input repaired: %s', cp.name)
+            K.LOGGER.info('card input repaired: %s (%s)', cp.name, ckey)
     except Exception as exc:
         K._log_exc('_repair_known_queries.card', exc)
     settings['_queryRepair'] = _QUERY_REPAIR_VERSION

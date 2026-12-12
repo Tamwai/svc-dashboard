@@ -166,10 +166,10 @@
       "id": "syncthing",
       "file": "syncthing.json",
       "name": "Syncthing",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "description": "",
       "category": "",
-      "sha256": "1856b71c2fd39dd9e36d7cf622c5350b879ffc9892e4b48a869aa3b9f409d9c3",
+      "sha256": "e8cdb9625f786c89dc9738607dafbda8993463c03f930a58b91da5ac1b2938fe",
       "url": "plugins/syncthing.json"
     },
     {

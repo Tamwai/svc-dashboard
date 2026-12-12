@@ -1,6 +1,6 @@
 {
-  "version": "1.0.24",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.24/svc-dashboard.exe",
-  "sha256": "01f2ecda05ce5b3872055c438a6e4838f89ccdc1eb3857f4117a182fbba154c7",
-  "notes": "v1.0.24：允许访问主机自动纳入卡片里填的地址（Clash 网关地址无需手加白名单），设置里新增白名单输入框；VNT token 支持界面填写或自动读取 web_access.toml；RustDesk ID 取数修复 stderr 丢失与异步输出；老实例升级自动修补查询定义"
+  "version": "1.0.25",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.25/svc-dashboard.exe",
+  "sha256": "96fb44e9ca2956b5952a4f2ea4fa014fc3c81f2af83108839e8df5969e6181e2",
+  "notes": "v1.0.25：Syncthing API Key 支持界面填写或自动读取 config.xml（修复 E-HTTPError 与 foreach 连锁错误）；老实例升级自动修补 key 查询与输入框；含 v1.0.24 全部修复"
 }
