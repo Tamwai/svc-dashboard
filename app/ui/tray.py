@@ -225,6 +225,8 @@ def _run(host, port, version, on_exit):
         # message loop
         msg = wintypes.MSG()
         while not _STOP_EVENT.is_set():
+            # PM_REMOVE=1 是 PeekMessage 的默认移除标志；用 1 而非 0，
+            # 否则消息只窥探不移除会在 WM_QUIT 到达时死循环刷屏（历史写法曾误传 0）
             ret = user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1)  # PM_REMOVE
             if ret:
                 if msg.message == 0x0012:  # WM_QUIT

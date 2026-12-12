@@ -522,6 +522,9 @@ class Handler(BaseHTTPRequestHandler):
                         # 不再每次探测弹黑窗；CREATE_NEW_PROCESS_GROUP 保留进程组隔离。
                         _flags = 0x08000000 | 0x00000200
                     _dn = open(_os.devnull, 'r+b')
+                    # 改过端口才让新进程自动弹出浏览器（界面改端口→点重启→新地址页）；
+                    # 普通重启（端口未变）与更新重启维持静默，不打扰。
+                    _os.environ['SVC_OPEN_BROWSER'] = '1' if bool(_pd.get('openBrowser')) else '0'
                     if getattr(_sys, 'frozen', False):
                         # 冻结模式：编排线程先释放端口再拉起新 exe（详见
                         # _frozen_relaunch_orchestrate；含 explorer/安全网兜底）。

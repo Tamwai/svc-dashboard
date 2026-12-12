@@ -241,7 +241,13 @@ def main():
     print('监听：%s:%d（如需修改可在界面「设置 → 服务端口」修改，重启后生效）' % (s['host'], s['port']))
     print('已启用插件：%s' % (', '.join((p.get('name', '?') for p in K.load_plugins())) or '无'))
     print('按 Ctrl+C 停止')
-    if s.get('openBrowser', True) and '--no-browser' not in K.sys.argv:
+    # 静默启动链（源码 start-secure.bat/重启 helper/更新 relaunch/watchdog）不弹窗，
+    # 避免无人值守重启时乱弹窗口；手动双击/命令行启动、以及界面改端口后重启拉起
+    # （环境变量 SVC_OPEN_BROWSER=1 由重启编排注入）才自动打开浏览器。
+    _want_open = s.get('openBrowser', True) and '--no-browser' not in K.sys.argv
+    if K.os.environ.get('SVC_OPEN_BROWSER') == '1':
+        _want_open = bool(s.get('openBrowser', True))
+    if _want_open:
         open_url = 'http://%s:%d/' % (urls[0][0], s['port'])
         K.threading.Timer(0.6, lambda: K.webbrowser.open(open_url)).start()
     # 系统托盘常驻图标（Windows，可选）
