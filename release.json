@@ -1,6 +1,6 @@
 {
-  "version": "1.0.28",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.28/svc-dashboard.exe",
-  "sha256": "4394fa52100cd5df1f012f04518d22c33f918c2370d7f7b33fb747497abc3060",
-  "notes": "v1.0.28 首次打开提速：①服务启动即后台预热采集缓存，首屏 /api/status 直接命中缓存、不再等全部卡查询完成；②首次冷启动单卡预算降到 8 秒（后续轮询仍为 25 秒），极端慢卡不再拖住首屏；③预热线程与首个请求并发时锁内二次校验，避免重复起 PowerShell 子进程"
+  "version": "1.0.29",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.29/svc-dashboard.exe",
+  "sha256": "d1892430c67f1131319132b9823c26b5ffc9e59d3ad39e56a4c4e37d5d4247fc",
+  "notes": "v1.0.29 首轮冷启动不再显示“采集超时（预算 8s）”内部字样：①首轮预算内未完成的卡改显示中性“数据加载中…”，几秒后由常规 25s 预算后台重采覆盖；②首轮超时不触发 30 秒立即熔断（此前会导致下一轮显示“采集熔断中”）；③真实故障（服务不通）在后续轮次仍照常报“采集超时（预算 25s）”，不漏报。"
 }

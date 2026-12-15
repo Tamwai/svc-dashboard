@@ -120,6 +120,12 @@ def _budget_entry(cfg, msg):
     entry['collectState'] = 'timeout'
     return entry
 
+def _pending_entry(cfg):
+    """首轮冷启动预算内未完成的卡：中性文案，几秒后由常规预算重采覆盖，不暴露内部预算细节。"""
+    entry = _error_entry(cfg, '数据加载中…')
+    entry['collectState'] = 'pending'
+    return entry
+
 def _circuit_entry(cfg):
     left = int(_circuit_remaining(_pkey(cfg)) + 0.999)
     entry = _error_entry(cfg, '采集熔断中（连续超时/失败，%d 秒后重试）' % left)
@@ -350,8 +356,15 @@ def _collect_sync(plugins, force=False, first=False):
                 entries[i] = futures[i].result(timeout=(_FIRST_COLLECT_BUDGET if first else _budget_seconds(cfg)) + 2.0)
             except Exception as exc:
                 K._log_exc('_collect_sync', exc)
-                _circuit_force_timeout(_pkey(cfg))
-                entries[i] = _budget_entry(cfg, '采集超时（预算 %.0fs）' % (_FIRST_COLLECT_BUDGET if first else _budget_seconds(cfg)))
+                if first:
+                    entries[i] = _pending_entry(cfg)
+                else:
+                    _circuit_force_timeout(_pkey(cfg))
+                    entries[i] = _budget_entry(cfg, '采集超时（预算 %.0fs）' % _budget_seconds(cfg))
+        if first:
+            for i, e in enumerate(entries):
+                if isinstance(e, dict) and e.get('collectState') == 'timeout':
+                    entries[i] = _pending_entry(plugins[i])
         now = K.time.monotonic()
         with _plugin_lock:
             if gen == _plugin_gen:

@@ -215,6 +215,7 @@
  "_path_set": "app/storage/cards.py",
  "_payload_capabilities": "app/security/capability.py",
  "_payload_has_command": "app/security/capability.py",
+ "_pending_entry": "app/collector/pool.py",
  "_pick_free_port": "app/web/server.py",
  "_pinned_ip_for": "app/collector/cache.py",
  "_pkey": "app/collector/pool.py",
