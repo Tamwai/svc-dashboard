@@ -611,7 +611,7 @@ def _cleanup_v2(settings, expected_cards, backup_dir):
     settings.pop('pluginOrder', None)
     K._write_settings(settings, backup=True)
 
-_QUERY_REPAIR_VERSION = 4
+_QUERY_REPAIR_VERSION = 5
 _SYNCTHING_KEY_PS = (
     "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; "
     "$k='{{vars.syncthingApiKey}}'; if(-not $k){ "
@@ -729,6 +729,15 @@ def _repair_known_queries():
     except Exception as exc:
         K._log_exc('_repair_known_queries.card', exc)
     settings['_queryRepair'] = _QUERY_REPAIR_VERSION
+    # 性能：把仍停留在旧默认 5 秒的刷新间隔提到 15 秒；用户手动调过的值不碰
+    if not settings.get('_refreshMigrated'):
+        try:
+            if int(settings.get('refreshMs') or 0) == 5000:
+                settings['refreshMs'] = 15000
+                K.LOGGER.info('refreshMs migrated 5000 -> 15000')
+        except (TypeError, ValueError) as exc:
+            K._log_exc('_repair_known_queries.refreshMs', exc)
+        settings['_refreshMigrated'] = True
     K._write_settings(settings, backup=True)
     K.LOGGER.info('query definitions repaired: %s', ', '.join(sorted(set(changed))))
     return True

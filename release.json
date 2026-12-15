@@ -1,6 +1,6 @@
 {
-  "version": "1.0.25",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.25/svc-dashboard.exe",
-  "sha256": "96fb44e9ca2956b5952a4f2ea4fa014fc3c81f2af83108839e8df5969e6181e2",
-  "notes": "v1.0.25：Syncthing API Key 支持界面填写或自动读取 config.xml（修复 E-HTTPError 与 foreach 连锁错误）；老实例升级自动修补 key 查询与输入框；含 v1.0.24 全部修复"
+  "version": "1.0.26",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.26/svc-dashboard.exe",
+  "sha256": "b212bcd7996b1f8185162e6992706debcad7125761fad2c54253ef72b051ac49",
+  "notes": "v1.0.26 界面流畅度优化：默认刷新间隔 5s->15s 并新增下拉可调；前端改增量更新 DOM（卡片不闪、滚动不跳、焦点保留）；后端加采集最小间隔下限 5s，抑制 PowerShell 子进程风暴；老实例自动迁移刷新间隔设置（手动调过的不覆盖）"
 }

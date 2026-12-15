@@ -350,7 +350,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path == '/api/app/update-check':
             self._json(K.app_check_update())
         elif path == '/api/plugins':
-            self._json({'plugins': K.list_plugin_configs(self._req_lang()), 'steps': list(K.STEP_TYPES), 'refreshMs': K.load_settings().get('refreshMs', 5000)})
+            self._json({'plugins': K.list_plugin_configs(self._req_lang()), 'steps': list(K.STEP_TYPES), 'refreshMs': K.load_settings().get('refreshMs', 15000)})
         elif path == '/api/repos':
             if not K._REPO_OPEN_REFRESH['done']:
                 K._REPO_OPEN_REFRESH['done'] = True

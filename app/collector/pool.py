@@ -16,6 +16,7 @@ PLUGIN_BUDGET_SECONDS = 25.0
 CIRCUIT_FAIL_THRESHOLD = 3
 CIRCUIT_COOLDOWN = 30.0
 DEFAULT_COLLECT_PRIORITY = 5
+_MIN_COLLECT_INTERVAL = 5.0  # 后端采集最小间隔（秒），防止前端高频轮询拉起大量 PowerShell 子进程
 _circuit_state = {}
 _circuit_lock = threading.Lock()
 _pool_lock = threading.Lock()
@@ -294,9 +295,11 @@ def _pkey(cfg):
 
 def _global_interval():
     try:
-        return max(1.0, float(K.load_settings().get('refreshMs', 5000)) / 1000.0)
+        iv = float(K.load_settings().get('refreshMs', 15000)) / 1000.0
     except (TypeError, ValueError):
-        return 5.0
+        iv = 15.0
+    # 后端采集下限：即使前端把刷新调到 3 秒，也不低于此值，避免 PowerShell 子进程风暴
+    return max(_MIN_COLLECT_INTERVAL, iv)
 
 def _plugin_interval(cfg):
     """插件自定义间隔（秒）；未配置、0 或非法值返回 None 表示跟随全局。"""
