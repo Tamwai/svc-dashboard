@@ -384,6 +384,7 @@
  "load_theme_repos": "app/updates.py",
  "load_ui_messages": "app/storage/plugins.py",
  "logging": "app/constants.py",
+ "_preheat_status": "app/web/server.py",
  "main": "app/web/server.py",
  "make_card_id": "app/storage/plugins.py",
  "make_instance_id": "app/storage/plugins.py",

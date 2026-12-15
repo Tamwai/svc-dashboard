@@ -1,6 +1,6 @@
 {
-  "version": "1.0.27",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.27/svc-dashboard.exe",
-  "sha256": "ce68b530e3467ef68cd408b52054a777dba9084d89efca416a171162dbf9ec1d",
-  "notes": "v1.0.27 修复：① 折叠态「正在读取…」占位卡永久残留（v1.0.26 增量更新 syncBoard 只回收带 data-key 的卡，漏掉初始占位节点，现补上清除）；② 折叠卡片配色主次对调——折叠后标题降为次级灰、指标卡圆点/顶部光带弱化，常驻数据值提亮为主色，符合「折叠即看数据」的用途"
+  "version": "1.0.28",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.28/svc-dashboard.exe",
+  "sha256": "4394fa52100cd5df1f012f04518d22c33f918c2370d7f7b33fb747497abc3060",
+  "notes": "v1.0.28 首次打开提速：①服务启动即后台预热采集缓存，首屏 /api/status 直接命中缓存、不再等全部卡查询完成；②首次冷启动单卡预算降到 8 秒（后续轮询仍为 25 秒），极端慢卡不再拖住首屏；③预热线程与首个请求并发时锁内二次校验，避免重复起 PowerShell 子进程"
 }

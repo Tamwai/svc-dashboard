@@ -166,6 +166,14 @@ def _browser_urls(host, port):
 # <<<END:S034>>>
 
 # <<<SEGMENT:S035|12090-12129>>>
+def _preheat_status():
+    """后台预热采集缓存：服务启动即拉一次全量，首屏打开时 /api/status 直接命中缓存。"""
+    try:
+        K.get_status()
+    except Exception as exc:
+        K._log_exc('_preheat_status', exc)
+
+
 def main():
     # 冻结自更新重启：等待旧进程释放端口；顺带清理上次更新遗留的 .old
     relaunch = K.os.environ.get('SVC_FROZEN_RELAUNCH') == '1'
@@ -258,6 +266,12 @@ def main():
                         on_exit=lambda: K.os._exit(0))
         except Exception as exc:
             K._log_exc('tray_start', exc)
+    # 后台预热采集缓存：首屏打开即命中，避免首次 /api/status 同步等全部卡采集完成
+    try:
+        _t_preheat = K.threading.Thread(target=_preheat_status, daemon=True)
+        _t_preheat.start()
+    except Exception as exc:
+        K._log_exc('preheat_start', exc)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

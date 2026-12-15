@@ -17,6 +17,7 @@ CIRCUIT_FAIL_THRESHOLD = 3
 CIRCUIT_COOLDOWN = 30.0
 DEFAULT_COLLECT_PRIORITY = 5
 _MIN_COLLECT_INTERVAL = 5.0  # 后端采集最小间隔（秒），防止前端高频轮询拉起大量 PowerShell 子进程
+_FIRST_COLLECT_BUDGET = 8.0  # 首次冷启动单卡采集预算上限（秒），让首屏尽快出数据；之后恢复常规预算
 _circuit_state = {}
 _circuit_lock = threading.Lock()
 _pool_lock = threading.Lock()
@@ -320,21 +321,37 @@ def _safe_collect(cfg):
         K._log_exc('_safe_collect', exc)
         return _error_entry(cfg, exc)
 
-def _collect_sync(plugins, force=False):
+def _collect_sync(plugins, force=False, first=False):
     with _sync_lock:
+        # 锁内二次校验：并发调用（预热线程 + 首个前端请求）可能都判过 missing，
+        # 后到者若发现缓存已新鲜则跳过，避免重复拉起 PowerShell 子进程。
+        if not force:
+            with _plugin_lock:
+                _now0 = K.time.monotonic()
+                _fresh = {k for k, v in _plugin_state.items()
+                          if _now0 - v['ts'] < _MIN_COLLECT_INTERVAL}
+            plugins = [c for c in plugins if _pkey(c) not in _fresh]
+            if not plugins:
+                return []
         with _plugin_lock:
             gen = _plugin_gen
         order = sorted(range(len(plugins)), key=lambda i: _collect_priority(plugins[i]))
-        futures = {i: K._collect_pool.submit(_collect_with_budget, plugins[i], force) for i in order}
+        submit_cfgs = []
+        for i in order:
+            c = plugins[i]
+            if first and not c.get('budgetSeconds'):
+                c = dict(c); c['budgetSeconds'] = _FIRST_COLLECT_BUDGET
+            submit_cfgs.append((i, c))
+        futures = {i: K._collect_pool.submit(_collect_with_budget, c, force) for i, c in submit_cfgs}
         entries = [None] * len(plugins)
         for i in order:
             cfg = plugins[i]
             try:
-                entries[i] = futures[i].result(timeout=_budget_seconds(cfg) + 2.0)
+                entries[i] = futures[i].result(timeout=(_FIRST_COLLECT_BUDGET if first else _budget_seconds(cfg)) + 2.0)
             except Exception as exc:
                 K._log_exc('_collect_sync', exc)
                 _circuit_force_timeout(_pkey(cfg))
-                entries[i] = _budget_entry(cfg, '采集超时（预算 %.0fs）' % _budget_seconds(cfg))
+                entries[i] = _budget_entry(cfg, '采集超时（预算 %.0fs）' % (_FIRST_COLLECT_BUDGET if first else _budget_seconds(cfg)))
         now = K.time.monotonic()
         with _plugin_lock:
             if gen == _plugin_gen:
@@ -387,7 +404,7 @@ def collect_all(force=False, lang=None):
         snap = {k: (v['entry'], v['ts'], k in _plugin_refreshing) for k, v in _plugin_state.items()}
     missing = [c for c in plugins if _pkey(c) not in snap]
     if missing:
-        _collect_sync(missing)
+        _collect_sync(missing, first=not snap)
         with _plugin_lock:
             snap = {k: (v['entry'], v['ts'], k in _plugin_refreshing) for k, v in _plugin_state.items()}
     global_iv = _global_interval()
