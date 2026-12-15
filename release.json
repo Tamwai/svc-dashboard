@@ -1,6 +1,6 @@
 {
-  "version": "1.0.26",
-  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.26/svc-dashboard.exe",
-  "sha256": "b212bcd7996b1f8185162e6992706debcad7125761fad2c54253ef72b051ac49",
-  "notes": "v1.0.26 界面流畅度优化：默认刷新间隔 5s->15s 并新增下拉可调；前端改增量更新 DOM（卡片不闪、滚动不跳、焦点保留）；后端加采集最小间隔下限 5s，抑制 PowerShell 子进程风暴；老实例自动迁移刷新间隔设置（手动调过的不覆盖）"
+  "version": "1.0.27",
+  "url": "https://github.com/Tamwai/svc-dashboard/releases/download/v1.0.27/svc-dashboard.exe",
+  "sha256": "ce68b530e3467ef68cd408b52054a777dba9084d89efca416a171162dbf9ec1d",
+  "notes": "v1.0.27 修复：① 折叠态「正在读取…」占位卡永久残留（v1.0.26 增量更新 syncBoard 只回收带 data-key 的卡，漏掉初始占位节点，现补上清除）；② 折叠卡片配色主次对调——折叠后标题降为次级灰、指标卡圆点/顶部光带弱化，常驻数据值提亮为主色，符合「折叠即看数据」的用途"
 }
